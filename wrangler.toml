@@ -1,0 +1,8 @@
+name = "maguspace"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-09"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "maguspace-db"
+database_id = "82f0c93f-b0e9-44b5-8e66-0f686eeeac99"

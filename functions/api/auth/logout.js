@@ -1,0 +1,2 @@
+import {json,cookie,digest,clearCookie} from "../../_lib.js";
+export async function onRequestPost({request,env}){const t=cookie(request);if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(t)).run();return new Response(JSON.stringify({ok:true}),{headers:{"Content-Type":"application/json","Set-Cookie":clearCookie()}})}
