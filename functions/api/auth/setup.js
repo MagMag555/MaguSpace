@@ -4,6 +4,9 @@ export async function onRequestPost(context){
  if(!env.DB||!env.MAGUSPACE_SETUP_KEY)return fail("D1 oder MAGUSPACE_SETUP_KEY ist nicht konfiguriert.",503);
  const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first();
  if(count.n>0)return fail("Die Ersteinrichtung wurde bereits durchgeführt.",409);
+ console.log("Setup-Key vorhanden:", !!env.MAGUSPACE_SETUP_KEY);
+ console.log("Setup-Key-Länge:", env.MAGUSPACE_SETUP_KEY?.length);
+ console.log("Eingabe-Länge:", b.setupKey?.length);
  if(b.setupKey!==env.MAGUSPACE_SETUP_KEY)return fail("Setup-Schlüssel ist falsch.",403);
  if(!validUsername(b.username)||!validPassword(b.password)||!b.displayName||!b.familyName)return fail("Bitte alle Felder korrekt ausfüllen. Passwort: mindestens 10 Zeichen.");
  const familyId=id(),userId=id(),spaceId=id(),passwordHash=await hash(b.password);
