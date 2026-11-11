@@ -1,6 +1,6 @@
 const $ = (s, r=document) => r.querySelector(s);
 const state = { me:null, family:null, spaces:[], activeSpace:null, page:"dashboard", bookmarks:[], notes:[], awake:[], awakeMembers:[] };
-const DEFAULT_WIDGETS = ["clock","quicknote","vault","spaces","weather","awake"];
+const DEFAULT_WIDGETS = ["clock","quicknote","vault","spaces","weather","awake","network"];
 const WIDGETS = {
   clock:["◷","Uhr & Datum","Deine lokale Zeit"],
   quicknote:["▤","Schnellnotiz","Notizen für später"],
@@ -8,7 +8,14 @@ const WIDGETS = {
   spaces:["▦","Deine Spaces","Deine persönlichen Bereiche"],
   family:["⌂","Familien-Hub","Gemeinsam organisiert"],
   weather:["☀","Wetter","Aktuelles Wetter für deine Stadt"],
-  awake:["☼","Awake-Log","Dein täglicher Check-in"]
+  awake:["☼","Awake-Log","Dein täglicher Check-in"],
+  network:["⌁","Verbindung","Internetstatus dieses Geräts"]
+};
+const WALLPAPERS = {
+ plain:{label:"Ohne Wallpaper",value:"none"},
+ aurora:{label:"Aurora",value:"radial-gradient(ellipse at 15% 10%, #315a7a88, transparent 48%), radial-gradient(ellipse at 85% 15%, #7652a588, transparent 45%), var(--bg)"},
+ sunset:{label:"Sunset",value:"radial-gradient(ellipse at 10% 90%, #b75d5088, transparent 48%), radial-gradient(ellipse at 90% 10%, #b78b4d77, transparent 45%), var(--bg)"},
+ forest:{label:"Forest",value:"radial-gradient(ellipse at 15% 10%, #356b4d88, transparent 50%), radial-gradient(ellipse at 90% 90%, #315b6788, transparent 48%), var(--bg)"}
 };
 const THEMES = {
   dark:{label:"Midnight",vars:["#0c0f16","#141925","#191f2d","#252d3d","#f1f4fb","#929bad"]},
@@ -65,6 +72,8 @@ function applyAppearance(cfg){
  const theme=THEMES[cfg.theme]||THEMES.dark;
  const root=document.documentElement;
  ["--bg","--panel","--panel2","--line","--text","--muted"].forEach((k,i)=>root.style.setProperty(k,theme.vars[i]));
+ const wallpaper=WALLPAPERS[cfg.wallpaper]?.value;
+ root.style.setProperty("--wallpaper",wallpaper&&cfg.wallpaper!=="plain"?wallpaper:"var(--bg)");
  const accent=cfg.accent||"#8b9cff";
  root.style.setProperty("--accent",accent);
  root.style.setProperty("--accent-soft",hexToRgba(accent,.16));
@@ -73,9 +82,9 @@ function applyAppearance(cfg){
 }
 function hexToRgba(hex,a){const h=String(hex).replace("#","");if(!/^[0-9a-f]{6}$/i.test(h))return `rgba(139,156,255,${a})`;const n=parseInt(h,16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
 function renderPage(){
- const titles={dashboard:"Dashboard",vault:"WebVault",notes:"Notes",users:"Benutzer",settings:"Einstellungen"};
+ const titles={dashboard:"Dashboard",vault:"WebVault",notes:"Notes",users:"Benutzer",settings:"Einstellungen",board:"Familien-Pinnwand",tasks:"Aufgaben"};
  $("#pageTitle").textContent=titles[state.page]||"Dashboard";
- if(state.page==="dashboard")renderDashboard();else if(state.page==="vault")renderVault();else if(state.page==="notes")renderNotes();else if(state.page==="users")renderUsers();else renderSettings();
+ if(state.page==="dashboard")renderDashboard();else if(state.page==="vault")renderVault();else if(state.page==="notes")renderNotes();else if(state.page==="users")renderUsers();else if(state.page==="board")renderFamilyBoard();else if(state.page==="tasks")renderFamilyTasks();else renderSettings();
 }
 function renderDashboard(){
  const s=active();
@@ -96,6 +105,7 @@ function widgetMarkup(w,i){
  if(w==="clock")body=`<div class="widget-value" id="clockValue">--:--</div><div class="widget-sub" id="clockDate"></div>`;
  else if(w==="weather")body=`<div class="widget-value" id="weatherValue">Wetter laden …</div><div class="widget-sub" id="weatherSub">Stadt in den Einstellungen festlegen</div><button class="widget-action" data-widget="weather">Ort einstellen ↗</button>`;
  else if(w==="awake")body=`<div class="widget-value" id="awakeValue">Dein Tages-Check-in</div><div class="widget-sub" id="awakeSub">Wie bist du heute gestartet?</div><div class="awake-members-head">Familienstatus heute</div><div class="awake-members" id="awakeMembers"><div class="muted-small">Lade Status …</div></div><button class="widget-action" data-widget="awake">Eigenen Status ändern ↗</button>`;
+ else if(w==="network")body=`<div class="widget-value" id="networkValue">Prüfe …</div><div class="widget-sub" id="networkSub">Internetverbindung dieses Geräts</div>`;
  else body=`<div class="widget-value">${w==="vault"?"Deine Links":w==="spaces"?state.spaces.length+" Spaces":w==="quicknote"?"Gedanken festhalten":"Gemeinsam"}</div><div class="widget-sub">${m[2]}</div><button class="widget-action" data-widget="${w}">${w==="vault"?"WebVault öffnen":w==="quicknote"?"Notiz erstellen":w==="spaces"?"Spaces ansehen":"Öffnen"} →</button>`;
  return `<article class="widget ${i===0?"wide":""}" draggable="true" data-widget-card="${w}"><div class="widget-head"><span>${m[1]}</span><span class="widget-tools"><span class="drag-handle" title="Ziehen zum Verschieben">⠿</span><span class="widget-icon">${m[0]}</span></span></div>${body}</article>`;
 }
@@ -110,14 +120,22 @@ function enableWidgetDrag(grid,widgets){
  });
 }
 function bindWidgetActions(){
- $("#widgetGrid").querySelectorAll("[data-widget]").forEach(b=>b.addEventListener("click",()=>{const w=b.dataset.widget;if(w==="vault"){state.page="vault";renderPage()}else if(w==="quicknote")noteDialog();else if(w==="weather")weatherDialog();else if(w==="awake")awakeDialog();else toast("Deine Spaces findest du links.")}));
+ $("#widgetGrid").querySelectorAll("[data-widget]").forEach(b=>b.addEventListener("click",()=>{const w=b.dataset.widget;if(w==="vault"){state.page="vault";renderPage()}else if(w==="quicknote")noteDialog();else if(w==="weather")weatherDialog();else if(w==="awake")awakeDialog();else if(w==="network")updateNetworkStatus();else toast("Deine Spaces findest du links.")}));
  const cfg=parseConfig(active());if(cfg.widgets?.includes("weather"))loadWeather(cfg.weatherCity||"");
+ if(cfg.widgets?.includes("network")){updateNetworkStatus();clearInterval(window.networkTimer);window.networkTimer=setInterval(updateNetworkStatus,20000);}
  clearInterval(window.awakeTimer);
  if(cfg.widgets?.includes("awake")&&isMainSpace(active())){
   loadTodayAwake();
   window.awakeTimer=setInterval(()=>{if($("#awakeMembers"))loadTodayAwake()},30000);
  }
 }
+async function updateNetworkStatus(){
+ const value=$("#networkValue"),sub=$("#networkSub");if(!value)return;
+ if(!navigator.onLine){value.textContent="Offline";if(sub)sub.textContent="Dieses Gerät meldet keine Netzwerkverbindung.";return}
+ try{const response=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw new Error("Server nicht erreichbar");value.textContent="Online";if(sub)sub.textContent="MaguSpace-Server ist erreichbar."}
+ catch{value.textContent="Eingeschränkt";if(sub)sub.textContent="Netzwerk vorhanden, MaguSpace-Server nicht erreichbar."}
+}
+window.addEventListener("online",updateNetworkStatus);window.addEventListener("offline",updateNetworkStatus);
 async function loadWeather(city){
  if(!city){const v=$("#weatherValue");if(v)v.textContent="Ort festlegen";return}
  const val=$("#weatherValue"),sub=$("#weatherSub");if(val)val.textContent="Lade Wetter …";
