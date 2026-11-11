@@ -48,7 +48,7 @@ $("#addSpaceBtn").addEventListener("click",()=>spaceDialog());
 $("#customizeBtn").addEventListener("click",()=>settingsDialog());
 $("#topAvatar").addEventListener("click",()=>settingsDialog());
 $("#modalClose").addEventListener("click",()=>$("#modal").close());
-document.addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav){state.page=nav.dataset.page;renderPage()}});
+document.addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav){state.page=nav.dataset.page;renderPage();$("#sidebar").classList.remove("open")}});
 async function boot(){
   try{
     const data=await api("/api/auth/me");state.me=data.user;state.family=data.family;
