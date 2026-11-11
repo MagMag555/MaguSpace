@@ -16,7 +16,7 @@ export async function onRequestGet(c){
  const settings=await c.env.DB.prepare("SELECT user_id AS userId,bedtime,time_zone AS timeZone FROM awake_settings WHERE family_id=?").bind(u.family_id).all();
  for(const pref of settings.results){
   const zone=safeTimeZone(pref.timeZone),clock=localClock(zone),bedtime=pref.bedtime;
-  if(!bedtime)continue;
+  if(!bedtime){await c.env.DB.prepare("DELETE FROM awake_logs WHERE family_id=? AND user_id=? AND log_date=? AND is_automatic=1").bind(u.family_id,pref.userId,clock.date).run();continue;}
   if(clock.time>=bedtime){
    await c.env.DB.prepare("INSERT INTO awake_logs(id,family_id,user_id,log_date,wake_status,sleep_quality,mood,note,is_automatic,created_at,updated_at) SELECT ?,family_id,id,?,'sleepy',3,3,'',1,?,? FROM users WHERE id=? AND family_id=? AND active=1 ON CONFLICT(user_id,log_date) DO UPDATE SET wake_status='sleepy',is_automatic=1,updated_at=excluded.updated_at WHERE awake_logs.is_automatic=1").bind(id(),clock.date,Date.now(),Date.now(),pref.userId,u.family_id).run();
   }else{
