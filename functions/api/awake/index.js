@@ -13,23 +13,22 @@ export async function onRequestGet(c){
  const u=await requireUser(c);if(!u)return fail("Nicht angemeldet.",401);
  const spaceId=new URL(c.request.url).searchParams.get("spaceId");const main=await mainSpace(c.env.DB,u);
  if(!main||spaceId!==main.id)return fail("Das Awake-Log ist nur im Main Space verfügbar.",403);
- const settings=await c.env.DB.prepare("SELECT bedtime,time_zone AS timeZone FROM awake_settings WHERE family_id=?").bind(u.family_id).all();
+ const settings=await c.env.DB.prepare("SELECT user_id AS userId,bedtime,time_zone AS timeZone FROM awake_settings WHERE family_id=?").bind(u.family_id).all();
  for(const pref of settings.results){
   const zone=safeTimeZone(pref.timeZone),clock=localClock(zone),bedtime=pref.bedtime;
   if(!bedtime)continue;
   if(clock.time>=bedtime){
-   await c.env.DB.prepare("INSERT INTO awake_logs(id,family_id,user_id,log_date,wake_status,sleep_quality,mood,note,is_automatic,created_at,updated_at) SELECT ?,u.family_id,u.id,?,'sleepy',3,3,'',1,?,? FROM users u WHERE u.family_id=? AND u.active=1 AND u.id IN (SELECT user_id FROM awake_settings WHERE family_id=? AND bedtime=?) ON CONFLICT(user_id,log_date) DO UPDATE SET wake_status='sleepy',is_automatic=1,updated_at=excluded.updated_at WHERE awake_logs.is_automatic=1").bind(id(),clock.date,Date.now(),Date.now(),u.family_id,u.family_id,bedtime).run();
+   await c.env.DB.prepare("INSERT INTO awake_logs(id,family_id,user_id,log_date,wake_status,sleep_quality,mood,note,is_automatic,created_at,updated_at) SELECT ?,family_id,id,?,'sleepy',3,3,'',1,?,? FROM users WHERE id=? AND family_id=? AND active=1 ON CONFLICT(user_id,log_date) DO UPDATE SET wake_status='sleepy',is_automatic=1,updated_at=excluded.updated_at WHERE awake_logs.is_automatic=1").bind(id(),clock.date,Date.now(),Date.now(),pref.userId,u.family_id).run();
   }else{
-   await c.env.DB.prepare("DELETE FROM awake_logs WHERE family_id=? AND log_date=? AND is_automatic=1 AND user_id IN (SELECT user_id FROM awake_settings WHERE family_id=? AND bedtime=?)").bind(u.family_id,clock.date,u.family_id,bedtime).run();
+   await c.env.DB.prepare("DELETE FROM awake_logs WHERE family_id=? AND user_id=? AND log_date=? AND is_automatic=1").bind(u.family_id,pref.userId,clock.date).run();
   }
  }
- const ownZoneRow=settings.results.find(x=>x.timeZone)||{timeZone:"Europe/Berlin"};
- const ownClock=localClock(safeTimeZone(ownZoneRow.timeZone));
+ const own=await c.env.DB.prepare("SELECT bedtime,time_zone AS timeZone FROM awake_settings WHERE user_id=? AND family_id=?").bind(u.user_id,u.family_id).first();
+ const ownClock=localClock(safeTimeZone(own?.timeZone));
  const today=new URL(c.request.url).searchParams.get("date")||ownClock.date;
  if(!validDate(today))return fail("Ungültiges Datum.");
  const {results}=await c.env.DB.prepare("SELECT log_date AS logDate,wake_status AS wakeStatus,sleep_quality AS sleepQuality,mood,note,updated_at AS updatedAt FROM awake_logs WHERE family_id=? AND user_id=? ORDER BY log_date DESC LIMIT 30").bind(u.family_id,u.user_id).all();
  const {results:members}=await c.env.DB.prepare("SELECT u.id AS userId,u.display_name AS displayName,a.wake_status AS wakeStatus,a.updated_at AS updatedAt FROM users u LEFT JOIN awake_logs a ON a.user_id=u.id AND a.family_id=u.family_id AND a.log_date=? WHERE u.family_id=? AND u.active=1 ORDER BY u.display_name COLLATE NOCASE").bind(today,u.family_id).all();
- const own=await c.env.DB.prepare("SELECT bedtime,time_zone AS timeZone FROM awake_settings WHERE user_id=? AND family_id=?").bind(u.user_id,u.family_id).first();
  return json({logs:results,members,settings:own||{bedtime:"",timeZone:"Europe/Berlin"}});
 }
 export async function onRequestPost(c){
