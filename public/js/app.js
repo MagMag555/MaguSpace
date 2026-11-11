@@ -1,5 +1,5 @@
 const $ = (s, r=document) => r.querySelector(s);
-const state = { me:null, family:null, spaces:[], activeSpace:null, page:"dashboard", bookmarks:[], notes:[], awake:[] };
+const state = { me:null, family:null, spaces:[], activeSpace:null, page:"dashboard", bookmarks:[], notes:[], awake:[], awakeMembers:[] };
 const DEFAULT_WIDGETS = ["clock","quicknote","vault","spaces","weather","awake"];
 const WIDGETS = {
   clock:["◷","Uhr & Datum","Deine lokale Zeit"],
@@ -95,7 +95,7 @@ function widgetMarkup(w,i){
  const m=WIDGETS[w];let body="";
  if(w==="clock")body=`<div class="widget-value" id="clockValue">--:--</div><div class="widget-sub" id="clockDate"></div>`;
  else if(w==="weather")body=`<div class="widget-value" id="weatherValue">Wetter laden …</div><div class="widget-sub" id="weatherSub">Stadt in den Einstellungen festlegen</div><button class="widget-action" data-widget="weather">Ort einstellen ↗</button>`;
- else if(w==="awake")body=`<div class="widget-value" id="awakeValue">Dein Tages-Check-in</div><div class="widget-sub" id="awakeSub">Wie bist du heute gestartet?</div><button class="widget-action" data-widget="awake">Check-in öffnen ↗</button>`;
+ else if(w==="awake")body=`<div class="widget-value" id="awakeValue">Dein Tages-Check-in</div><div class="widget-sub" id="awakeSub">Wie bist du heute gestartet?</div><div class="awake-members-head">Familienstatus heute</div><div class="awake-members" id="awakeMembers"><div class="muted-small">Lade Status …</div></div><button class="widget-action" data-widget="awake">Eigenen Status ändern ↗</button>`;
  else body=`<div class="widget-value">${w==="vault"?"Deine Links":w==="spaces"?state.spaces.length+" Spaces":w==="quicknote"?"Gedanken festhalten":"Gemeinsam"}</div><div class="widget-sub">${m[2]}</div><button class="widget-action" data-widget="${w}">${w==="vault"?"WebVault öffnen":w==="quicknote"?"Notiz erstellen":w==="spaces"?"Spaces ansehen":"Öffnen"} →</button>`;
  return `<article class="widget ${i===0?"wide":""}" draggable="true" data-widget-card="${w}"><div class="widget-head"><span>${m[1]}</span><span class="widget-tools"><span class="drag-handle" title="Ziehen zum Verschieben">⠿</span><span class="widget-icon">${m[0]}</span></span></div>${body}</article>`;
 }
@@ -112,7 +112,11 @@ function enableWidgetDrag(grid,widgets){
 function bindWidgetActions(){
  $("#widgetGrid").querySelectorAll("[data-widget]").forEach(b=>b.addEventListener("click",()=>{const w=b.dataset.widget;if(w==="vault"){state.page="vault";renderPage()}else if(w==="quicknote")noteDialog();else if(w==="weather")weatherDialog();else if(w==="awake")awakeDialog();else toast("Deine Spaces findest du links.")}));
  const cfg=parseConfig(active());if(cfg.widgets?.includes("weather"))loadWeather(cfg.weatherCity||"");
- if(cfg.widgets?.includes("awake")&&isMainSpace(active()))loadTodayAwake();
+ clearInterval(window.awakeTimer);
+ if(cfg.widgets?.includes("awake")&&isMainSpace(active())){
+  loadTodayAwake();
+  window.awakeTimer=setInterval(()=>{if($("#awakeMembers"))loadTodayAwake()},30000);
+ }
 }
 async function loadWeather(city){
  if(!city){const v=$("#weatherValue");if(v)v.textContent="Ort festlegen";return}
@@ -128,7 +132,20 @@ async function loadWeather(city){
 }
 function weatherLabel(code){if(code===0)return "Klar";if([1,2,3].includes(code))return "Bewölkt";if([45,48].includes(code))return "Nebel";if([51,53,55,61,63,65,80,81,82].includes(code))return "Regen";if([71,73,75,85,86].includes(code))return "Schnee";if([95,96,99].includes(code))return "Gewitter";return "Wetter"}
 async function loadTodayAwake(){
- try{const d=await api(`/api/awake?spaceId=${encodeURIComponent(active().id)}`);state.awake=d.logs||[];const today=new Date().toISOString().slice(0,10),entry=state.awake.find(x=>x.logDate===today);const v=$("#awakeValue"),s=$("#awakeSub");if(v)v.textContent=entry?`Heute: ${entry.wakeStatus==="awake"?"Wach":"Noch müde"}`:"Noch kein Check-in";if(s)s.textContent=entry?`Schlaf ${entry.sleepQuality}/5 · Stimmung ${entry.mood}/5`:"Trag ein, wie dein Morgen läuft."}catch(e){const s=$("#awakeSub");if(s)s.textContent=e.message}
+ try{
+  const today=new Date().toISOString().slice(0,10);
+  const d=await api(`/api/awake?spaceId=${encodeURIComponent(active().id)}&date=${today}`);
+  state.awake=d.logs||[];state.awakeMembers=d.members||[];
+  const entry=state.awake.find(x=>x.logDate===today);
+  const v=$("#awakeValue"),s=$("#awakeSub"),list=$("#awakeMembers");
+  if(v)v.textContent=entry?`Dein Status: ${entry.wakeStatus==="awake"?"Wach":"Noch müde"}`:"Dein Status: Noch offen";
+  if(s)s.textContent=entry?`Schlaf ${entry.sleepQuality}/5 · Stimmung ${entry.mood}/5 (nur für dich)`:"Setze deinen Status mit einem Check-in.";
+  if(list)list.innerHTML=state.awakeMembers.map(member=>{
+   const status=member.wakeStatus==="awake"?"Wach":member.wakeStatus==="sleepy"?"Noch müde":"Noch kein Status";
+   const cls=member.wakeStatus==="awake"?"is-awake":member.wakeStatus==="sleepy"?"is-sleepy":"is-unknown";
+   return `<div class="awake-member"><span class="awake-member-name">${esc(member.displayName)}</span><span class="awake-member-status ${cls}">${status}</span></div>`;
+  }).join("")||'<div class="muted-small">Noch keine Familienmitglieder vorhanden.</div>';
+ }catch(e){const s=$("#awakeSub");if(s)s.textContent=e.message}
 }
 async function renderVault(){
  $("#content").innerHTML=heading("WebVault","Deine gespeicherten Webseiten und Fundstücke.",`<button class="button primary" id="addBookmark">＋ Link speichern</button>`)+`<div class="item-list" id="bookmarkList"><div class="empty-state">Lade deine Sammlung …</div></div>`;
@@ -190,7 +207,7 @@ function awakeDialog(){
  <label class="field">Wie gut hast du geschlafen? <select name="sleepQuality">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(existing.sleepQuality||3)===n?"selected":""}>${n}/5</option>`).join("")}</select></label>
  <label class="field">Wie geht es dir heute? <select name="mood">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(existing.mood||3)===n?"selected":""}>${n}/5</option>`).join("")}</select></label>
  <label class="field">Notiz (optional)<textarea name="note" rows="3" maxlength="1000" placeholder="Was möchtest du festhalten?">${esc(existing.note||"")}</textarea></label>
- <p class="muted-small">Dein Eintrag bleibt privat in deinem Profil.</p>`,"Check-in speichern",async f=>{await post("/api/awake",{spaceId:active().id,logDate:f.get("logDate"),wakeStatus:f.get("wakeStatus"),sleepQuality:Number(f.get("sleepQuality")),mood:Number(f.get("mood")),note:f.get("note")});await loadTodayAwake();toast("Awake-Log gespeichert")});
+ <p class="muted-small">Dein Wach-Status ist für alle Familienmitglieder sichtbar. Schlafqualität, Stimmung und Notiz bleiben privat.</p>`,"Check-in speichern",async f=>{await post("/api/awake",{spaceId:active().id,logDate:f.get("logDate"),wakeStatus:f.get("wakeStatus"),sleepQuality:Number(f.get("sleepQuality")),mood:Number(f.get("mood")),note:f.get("note")});await loadTodayAwake();toast("Awake-Log gespeichert")});
 }
 function bookmarkDialog(){modal("Link speichern",`${field("Titel","title","z. B. Cloudflare Docs")} ${field("URL","url","https://example.com")} ${field("Kategorie (optional)","category","Development")}`,"Link speichern",async f=>{await post("/api/bookmarks",{title:f.get("title"),url:f.get("url"),category:f.get("category")});toast("Link gespeichert");renderVault()})}
 function noteDialog(n=null){modal(n?"Notiz bearbeiten":"Neue Notiz",`${field("Titel","title","Idee, Gedanke …",n?.title||"")}<label class="field">Inhalt<textarea name="body" rows="6" required>${esc(n?.body||"")}</textarea></label>`,"Notiz speichern",async f=>{await post("/api/notes",{id:n?.id,title:f.get("title"),body:f.get("body")});toast("Notiz gespeichert");renderNotes()})}
