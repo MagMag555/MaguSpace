@@ -6,7 +6,10 @@ export async function onRequestGet(c){
  const spaceId=new URL(c.request.url).searchParams.get("spaceId");const main=await mainSpace(c.env.DB,u);
  if(!main||spaceId!==main.id)return fail("Das Awake-Log ist nur im Main Space verfügbar.",403);
  const {results}=await c.env.DB.prepare("SELECT log_date AS logDate,wake_status AS wakeStatus,sleep_quality AS sleepQuality,mood,note,updated_at AS updatedAt FROM awake_logs WHERE family_id=? AND user_id=? ORDER BY log_date DESC LIMIT 30").bind(u.family_id,u.user_id).all();
- return json({logs:results});
+ const today=new URL(c.request.url).searchParams.get("date")||new Date().toISOString().slice(0,10);
+ if(!validDate(today))return fail("Ungültiges Datum.");
+ const {results:members}=await c.env.DB.prepare("SELECT u.id AS userId,u.display_name AS displayName,a.wake_status AS wakeStatus,a.updated_at AS updatedAt FROM users u LEFT JOIN awake_logs a ON a.user_id=u.id AND a.family_id=u.family_id AND a.log_date=? WHERE u.family_id=? AND u.active=1 ORDER BY u.display_name COLLATE NOCASE").bind(today,u.family_id).all();
+ return json({logs:results,members});
 }
 export async function onRequestPost(c){
  const u=await requireUser(c);if(!u)return fail("Nicht angemeldet.",401);
