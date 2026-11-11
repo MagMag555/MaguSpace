@@ -183,13 +183,22 @@ async function renderUsers(){
 async function renderFamilyBoard(){
  $("#content").innerHTML=heading("Familien-Pinnwand","Nachrichten und wichtige Infos für alle.",'<button class="button primary" id="addBoardPost">＋ Nachricht</button>')+'<div class="item-list" id="boardList">Lade Pinnwand …</div>';
  $("#addBoardPost").onclick=boardPostDialog;
- try{const d=await api("/api/family-board");$("#boardList").innerHTML=d.posts.length?d.posts.map(p=>'<article class="family-post"><div class="family-post-head"><strong>'+esc(p.title)+'</strong><small>'+esc(p.author||"Entferntes Mitglied")+' · '+new Date(p.createdAt).toLocaleString("de-DE")+'</small></div><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p></article>').join(""):'<div class="empty-state">Noch keine Nachrichten. Erstelle den ersten Eintrag.</div>'}catch(e){toast(e.message)}
+ try{
+  const d=await api("/api/family-board");
+  $("#boardList").innerHTML=d.posts.length?d.posts.map(p=>'<article class="family-post"><div class="family-post-head"><div><strong>'+esc(p.title)+'</strong><small>'+esc(p.author||"Entferntes Mitglied")+' · '+new Date(p.createdAt).toLocaleString("de-DE")+'</small></div><button class="button soft" data-delete-post="'+esc(p.id)+'" type="button">Entfernen</button></div><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p></article>').join(""):'<div class="empty-state">Noch keine Nachrichten. Erstelle den ersten Eintrag.</div>';
+  $("#boardList").querySelectorAll("[data-delete-post]").forEach(b=>b.onclick=async()=>{if(!confirm("Diesen Pinnwand-Beitrag wirklich entfernen?"))return;try{await api("/api/family-board",{method:"DELETE",body:JSON.stringify({id:b.dataset.deletePost})});toast("Beitrag entfernt");renderFamilyBoard()}catch(e){toast(e.message)}});
+ }catch(e){toast(e.message)}
 }
 function boardPostDialog(){modal("Nachricht an die Familie",field("Titel","title","z. B. Familienabend")+'<label class="field">Nachricht<textarea name="body" rows="5" maxlength="3000" required placeholder="Was sollen alle wissen?"></textarea></label><p class="muted-small">Alle aktiven Familienmitglieder können diese Nachricht sehen.</p>',"Veröffentlichen",async f=>{await post("/api/family-board",{title:f.get("title"),body:f.get("body")});toast("Nachricht veröffentlicht");renderFamilyBoard()})}
 async function renderFamilyTasks(){
  $("#content").innerHTML=heading("Familien-Aufgaben","Eine gemeinsame Liste für alles, was ansteht.",'<button class="button primary" id="addFamilyTask">＋ Aufgabe</button>')+'<div class="item-list" id="taskList">Lade Aufgaben …</div>';
  $("#addFamilyTask").onclick=familyTaskDialog;
- try{const d=await api("/api/family-tasks");$("#taskList").innerHTML=d.tasks.length?d.tasks.map(t=>'<div class="list-card task-card '+(t.done?"task-done":"")+'"><button class="task-check" data-task-done="'+esc(t.id)+'" aria-label="Status ändern">'+(t.done?"✓":"○")+'</button><div class="item-main"><strong>'+esc(t.title)+'</strong><small>Von '+esc(t.creator||"entferntem Mitglied")+'</small></div></div>').join(""):'<div class="empty-state">Alles erledigt – oder noch nichts geplant.</div>';$("#taskList").querySelectorAll("[data-task-done]").forEach(b=>b.onclick=async()=>{const t=d.tasks.find(x=>x.id===b.dataset.taskDone);try{await api("/api/family-tasks",{method:"PUT",body:JSON.stringify({id:t.id,done:!t.done})});renderFamilyTasks()}catch(e){toast(e.message)}})}catch(e){toast(e.message)}
+ try{
+  const d=await api("/api/family-tasks");
+  $("#taskList").innerHTML=d.tasks.length?d.tasks.map(t=>'<div class="list-card task-card '+(t.done?"task-done":"")+'"><button class="task-check" data-task-done="'+esc(t.id)+'" aria-label="Status ändern">'+(t.done?"✓":"○")+'</button><div class="item-main"><strong>'+esc(t.title)+'</strong><small>Von '+esc(t.creator||"entferntem Mitglied")+'</small></div><button class="button soft" data-delete-task="'+esc(t.id)+'" type="button">Entfernen</button></div>').join(""):'<div class="empty-state">Alles erledigt – oder noch nichts geplant.</div>';
+  $("#taskList").querySelectorAll("[data-task-done]").forEach(b=>b.onclick=async()=>{const t=d.tasks.find(x=>x.id===b.dataset.taskDone);try{await api("/api/family-tasks",{method:"PUT",body:JSON.stringify({id:t.id,done:!t.done})});renderFamilyTasks()}catch(e){toast(e.message)}});
+  $("#taskList").querySelectorAll("[data-delete-task]").forEach(b=>b.onclick=async()=>{if(!confirm("Diese Aufgabe wirklich entfernen?"))return;try{await api("/api/family-tasks",{method:"DELETE",body:JSON.stringify({id:b.dataset.deleteTask})});toast("Aufgabe entfernt");renderFamilyTasks()}catch(e){toast(e.message)}});
+ }catch(e){toast(e.message)}
 }
 function familyTaskDialog(){modal("Neue Familien-Aufgabe",field("Aufgabe","title","z. B. Einkauf erledigen"),"Hinzufügen",async f=>{await post("/api/family-tasks",{title:f.get("title")});toast("Aufgabe hinzugefügt");renderFamilyTasks()})}
 
