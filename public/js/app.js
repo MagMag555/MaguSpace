@@ -177,8 +177,22 @@ async function renderNotes(){
 async function renderUsers(){
  if(state.me.role!=="admin"){state.page="dashboard";renderPage();return}
  $("#content").innerHTML=heading("Benutzer","Verwalte die Profile in eurem Familien-Hub.",`<button class="button primary" id="addUser">＋ Benutzer anlegen</button>`)+`<div class="item-list" id="userList">Lade Benutzer …</div>`;$("#addUser").onclick=userDialog;
- try{const d=await api("/api/users");$("#userList").innerHTML=d.users.map(u=>`<div class="list-card"><div class="avatar">${esc(u.displayName[0].toUpperCase())}</div><div class="item-main"><strong>${esc(u.displayName)}</strong><small>@${esc(u.username)} · ${u.role==="admin"?"Administrator":"Mitglied"}</small></div></div>`).join("")}catch(e){toast(e.message)}
+ try{const d=await api("/api/users");$("#userList").innerHTML=d.users.map(u=>`<div class="list-card"><div class="avatar">${esc(u.displayName[0].toUpperCase())}</div><div class="item-main"><strong>${esc(u.displayName)}</strong><small>@${esc(u.username)} · ${u.role==="admin"?"Administrator":"Mitglied"}</small></div>${u.id!==state.me.id?`<button class="button soft" data-remove-user="${esc(u.id)}">Entfernen</button>`:`<span class="muted-small">Du</span>`}</div>`).join("")||`<div class="empty-state">Keine aktiven Benutzer.</div>`;$("#userList").querySelectorAll("[data-remove-user]").forEach(b=>b.onclick=async()=>{if(!confirm("Diesen Benutzer wirklich aus MaguSpace entfernen? Das Konto wird deaktiviert und kann sich nicht mehr anmelden."))return;try{await api("/api/users",{method:"DELETE",body:JSON.stringify({userId:b.dataset.removeUser})});toast("Benutzer entfernt");renderUsers()}catch(e){toast(e.message)}})}catch(e){toast(e.message)}
 }
+
+async function renderFamilyBoard(){
+ $("#content").innerHTML=heading("Familien-Pinnwand","Nachrichten und wichtige Infos für alle.",'<button class="button primary" id="addBoardPost">＋ Nachricht</button>')+'<div class="item-list" id="boardList">Lade Pinnwand …</div>';
+ $("#addBoardPost").onclick=boardPostDialog;
+ try{const d=await api("/api/family-board");$("#boardList").innerHTML=d.posts.length?d.posts.map(p=>'<article class="family-post"><div class="family-post-head"><strong>'+esc(p.title)+'</strong><small>'+esc(p.author||"Entferntes Mitglied")+' · '+new Date(p.createdAt).toLocaleString("de-DE")+'</small></div><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p></article>').join(""):'<div class="empty-state">Noch keine Nachrichten. Erstelle den ersten Eintrag.</div>'}catch(e){toast(e.message)}
+}
+function boardPostDialog(){modal("Nachricht an die Familie",field("Titel","title","z. B. Familienabend")+'<label class="field">Nachricht<textarea name="body" rows="5" maxlength="3000" required placeholder="Was sollen alle wissen?"></textarea></label><p class="muted-small">Alle aktiven Familienmitglieder können diese Nachricht sehen.</p>',"Veröffentlichen",async f=>{await post("/api/family-board",{title:f.get("title"),body:f.get("body")});toast("Nachricht veröffentlicht");renderFamilyBoard()})}
+async function renderFamilyTasks(){
+ $("#content").innerHTML=heading("Familien-Aufgaben","Eine gemeinsame Liste für alles, was ansteht.",'<button class="button primary" id="addFamilyTask">＋ Aufgabe</button>')+'<div class="item-list" id="taskList">Lade Aufgaben …</div>';
+ $("#addFamilyTask").onclick=familyTaskDialog;
+ try{const d=await api("/api/family-tasks");$("#taskList").innerHTML=d.tasks.length?d.tasks.map(t=>'<div class="list-card task-card '+(t.done?"task-done":"")+'"><button class="task-check" data-task-done="'+esc(t.id)+'" aria-label="Status ändern">'+(t.done?"✓":"○")+'</button><div class="item-main"><strong>'+esc(t.title)+'</strong><small>Von '+esc(t.creator||"entferntem Mitglied")+'</small></div></div>').join(""):'<div class="empty-state">Alles erledigt – oder noch nichts geplant.</div>';$("#taskList").querySelectorAll("[data-task-done]").forEach(b=>b.onclick=async()=>{const t=d.tasks.find(x=>x.id===b.dataset.taskDone);try{await api("/api/family-tasks",{method:"PUT",body:JSON.stringify({id:t.id,done:!t.done})});renderFamilyTasks()}catch(e){toast(e.message)}})}catch(e){toast(e.message)}
+}
+function familyTaskDialog(){modal("Neue Familien-Aufgabe",field("Aufgabe","title","z. B. Einkauf erledigen"),"Hinzufügen",async f=>{await post("/api/family-tasks",{title:f.get("title")});toast("Aufgabe hinzugefügt");renderFamilyTasks()})}
+
 function renderSettings(){
  const s=active();const cfg=parseConfig(s);applyAppearance(cfg);
  $("#content").innerHTML=heading("Einstellungen","Gestalte deinen Space bis ins Detail.")+`
@@ -189,6 +203,10 @@ function renderSettings(){
    <div class="accent-presets">${["#8b9cff","#43c6ac","#f0a35e","#e879a8","#65a9e8","#b18ae8"].map(c=>`<button type="button" class="accent-swatch" data-accent="${c}" style="--swatch:${c}" aria-label="Akzent ${c}"></button>`).join("")}</div>
    <button class="button primary" id="saveAppearance">Darstellung speichern</button>
   </section>
+  <section class="settings-panel"><div class="settings-title"><span>▧</span><div><strong>Wallpaper</strong><small>Hintergrund für diesen Space</small></div></div>
+   <label class="field">Hintergrund<select id="settingWallpaper">${Object.entries(WALLPAPERS).map(([k,v])=>`<option value="${k}" ${(cfg.wallpaper||"plain")===k?"selected":""}>${v.label}</option>`).join("")}</select></label>
+   <button class="button primary" id="saveWallpaper">Wallpaper speichern</button>
+  </section>
   <section class="settings-panel"><div class="settings-title"><span>▦</span><div><strong>Widgets</strong><small>Auswahl und Reihenfolge</small></div></div>
    <p class="muted-small">Ziehe Widgets im Dashboard an eine andere Position. Hier kannst du sie ein- oder ausblenden.</p>
    <div class="widget-options">${Object.entries(WIDGETS).filter(([k])=>k!=="awake"||isMainSpace(s)).map(([k,v])=>`<label class="toggle-row"><span>${v[0]} ${v[1]}</span><input type="checkbox" name="settingWidgets" value="${k}" ${(cfg.widgets||DEFAULT_WIDGETS.filter(w=>w!=="awake"||isMainSpace(s))).includes(k)?"checked":""}></label>`).join("")}</div>
@@ -198,7 +216,9 @@ function renderSettings(){
    <p class="settings-space-name">${esc(s?.name||"Kein Space")}</p><button class="button soft" id="editSpace">Space bearbeiten</button>
   </section>
  </div>`;
- $("#settingTheme").onchange=()=>applyAppearance({...cfg,theme:$("#settingTheme").value,accent:$("#settingAccent").value});
+ $("#settingWallpaper").onchange=()=>applyAppearance({...cfg,wallpaper:$("#settingWallpaper").value,theme:$("#settingTheme").value,accent:$("#settingAccent").value});
+ $("#saveWallpaper").onclick=()=>saveConfig({...cfg,wallpaper:$("#settingWallpaper").value});
+ $("#settingTheme").onchange=()=>applyAppearance({...cfg,theme:$("#settingTheme").value,accent:$("#settingAccent").value,wallpaper:$("#settingWallpaper").value});
  $("#settingAccent").oninput=()=>{$("#accentHex").textContent=$("#settingAccent").value;applyAppearance({...cfg,theme:$("#settingTheme").value,accent:$("#settingAccent").value})};
  $("#content").querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{$("#settingAccent").value=b.dataset.accent;$("#settingAccent").dispatchEvent(new Event("input"))});
  $("#saveAppearance").onclick=()=>saveConfig({...cfg,theme:$("#settingTheme").value,accent:$("#settingAccent").value});
