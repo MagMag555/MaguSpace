@@ -8,7 +8,7 @@ export async function onRequestPost(c){
  const u=await requireUser(c);if(!u)return fail("Nicht angemeldet.",401);
  let b;try{b=await c.request.json()}catch{return fail("Ungültige Anfrage")}
  const phone=String(b.phone||"").trim();
- if(phone.length<7||phone.length>30||!/^[+0-9() .\\/-]+$/.test(phone)||!/[0-9]/.test(phone))return fail("Bitte gib eine gültige Telefonnummer ein.");
+ if(phone.length<7||phone.length>30||!/^[+0-9(). -]+$/.test(phone)||!/[0-9]/.test(phone))return fail("Bitte gib eine gültige Telefonnummer ein.");
  const now=Date.now();
  await c.env.DB.prepare("INSERT INTO phonebook(id,family_id,user_id,phone,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET phone=excluded.phone,updated_at=excluded.updated_at").bind(id(),u.family_id,u.user_id,phone,now).run();
  return json({ok:true});
