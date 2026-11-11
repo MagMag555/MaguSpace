@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="MaguSpace – dein persönlicher Familien-Web-Hub.">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <title>MaguSpace</title>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <main id="authView" class="auth-shell">
+    <section class="auth-brand">
+      <div class="brand-mark">M</div>
+      <p class="eyebrow">YOUR FAMILY DIGITAL HUB</p>
+      <h1>Make space<br><span>for everything.</span></h1>
+      <p class="muted">Ein gemeinsamer Ort für eure Profile, Spaces, Links und Notizen.</p>
+      <div class="auth-orbit"><span>✦</span><span>⌘</span><span>◈</span><span>＋</span></div>
+    </section>
+    <section class="auth-card">
+      <div class="brand-line"><div class="brand-mark small">M</div><strong>MaguSpace</strong></div>
+      <div id="loginPanel">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2>Willkommen zurück.</h2>
+        <p class="muted">Melde dich mit deinem Profil an.</p>
+        <form id="loginForm" class="stack">
+          <label>Benutzername<input name="username" autocomplete="username" required maxlength="32" placeholder="Dein Benutzername"></label>
+          <label>Passwort<input name="password" type="password" autocomplete="current-password" required placeholder="Dein Passwort"></label>
+          <button class="button primary" type="submit">Anmelden <span>→</span></button>
+        </form>
+        <p class="hint">Zum allerersten Start musst du zuerst den Administrator einrichten.</p>
+        <button class="text-button" id="showSetup">Erste Einrichtung öffnen</button>
+      </div>
+      <div id="setupPanel" hidden>
+        <p class="eyebrow">FIRST-TIME SETUP</p>
+        <h2>Erstelle euren Hub.</h2>
+        <p class="muted">Lege das erste Familienprofil und den Administrator an.</p>
+        <form id="setupForm" class="stack">
+          <label>Familienname<input name="familyName" required maxlength="60" placeholder="z. B. Zuhause"></label>
+          <label>Dein Anzeigename<input name="displayName" required maxlength="60" placeholder="Dein Name"></label>
+          <label>Benutzername<input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_-]+" placeholder="benutzer"></label>
+          <label>Passwort<input name="password" type="password" required minlength="10" autocomplete="new-password" placeholder="Mindestens 10 Zeichen"></label>
+          <label>Setup-Schlüssel<input name="setupKey" type="password" required placeholder="Cloudflare Secret MAGUSPACE_SETUP_KEY"></label>
+          <button class="button primary" type="submit">MaguSpace einrichten <span>→</span></button>
+        </form>
+        <button class="text-button" id="showLogin">Zur Anmeldung</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="appView" class="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand-line brand-link" href="#"><div class="brand-mark small">M</div><strong>MaguSpace</strong></a>
+      <div class="family-switch"><span class="tiny-label">FAMILIEN-HUB</span><strong id="familyName">Dein Zuhause</strong></div>
+      <div class="profile-switch">
+        <div class="avatar" id="userAvatar">M</div>
+        <div class="profile-meta"><strong id="userName">Profil</strong><small id="userRole">Member</small></div>
+        <button class="icon-button" id="logoutBtn" title="Abmelden" aria-label="Abmelden">↗</button>
+      </div>
+      <div class="space-heading"><span class="tiny-label">DEINE SPACES</span><button class="icon-button" id="addSpaceBtn" title="Space erstellen">＋</button></div>
+      <nav id="spaceList" class="space-list"></nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-page="vault"><span>◈</span> WebVault</button>
+        <button class="nav-item" data-page="notes"><span>▤</span> Notes</button>
+        <button class="nav-item" data-page="users" id="usersNav" hidden><span>♙</span> Benutzer</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span> Einstellungen</button>
+        <div class="sidebar-foot">MAGUSPACE <span>EARLY ACCESS</span></div>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuBtn" aria-label="Menü">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="pageTitle">Dashboard</strong></div>
+        <div class="top-actions"><span class="online-dot"></span><span class="top-status">Alles synchronisiert</span><button class="avatar mini" id="topAvatar">M</button></div>
+      </header>
+      <section class="content" id="content">
+        <div class="welcome-row">
+          <div><p class="eyebrow" id="welcomeDate">DEIN WORKSPACE</p><h1 id="welcomeTitle">Guten Tag.</h1><p class="muted">Was möchtest du heute erledigen?</p></div>
+          <button class="button soft" id="customizeBtn">✦ Space anpassen</button>
+        </div>
+        <div class="widget-grid" id="widgetGrid"></div>
+      </section>
+    </main>
+  </div>
+  <dialog id="modal" class="modal"><form method="dialog" class="modal-card" id="modalForm"><button class="modal-close" type="button" aria-label="Schließen" id="modalClose">×</button><div id="modalContent"></div></form></dialog>
+  <script src="/js/app.js" defer></script>
+  <script>
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+  </script>
+</body>
+</html>

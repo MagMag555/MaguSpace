@@ -1,0 +1,198 @@
+const $ = (s, r=document) => r.querySelector(s);
+const state = { me:null, family:null, spaces:[], activeSpace:null, page:"dashboard", bookmarks:[], notes:[], awake:[] };
+const DEFAULT_WIDGETS = ["clock","quicknote","vault","spaces","weather","awake"];
+const WIDGETS = {
+  clock:["◷","Uhr & Datum","Deine lokale Zeit"],
+  quicknote:["▤","Schnellnotiz","Notizen für später"],
+  vault:["◈","WebVault","Deine gespeicherten Links"],
+  spaces:["▦","Deine Spaces","Deine persönlichen Bereiche"],
+  family:["⌂","Familien-Hub","Gemeinsam organisiert"],
+  weather:["☀","Wetter","Aktuelles Wetter für deine Stadt"],
+  awake:["☼","Awake-Log","Dein täglicher Check-in"]
+};
+const THEMES = {
+  dark:{label:"Midnight",vars:["#0c0f16","#141925","#191f2d","#252d3d","#f1f4fb","#929bad"]},
+  light:{label:"Cloud",vars:["#f1f3f8","#ffffff","#f7f8fb","#dfe3ec","#202638","#6d7688"]},
+  ocean:{label:"Ocean",vars:["#071923","#0d2633","#123342","#244656","#e8f6fb","#93b6c4"]},
+  forest:{label:"Forest",vars:["#101a15","#1a2920","#22352a","#344a3b","#eff8f0","#a4b9a8"],
+  }
+};
+const api = async (url, options={}) => {
+  const res = await fetch(url, {credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+  const data = await res.json().catch(()=>({error:"Ungültige Serverantwort"}));
+  if (!res.ok) throw new Error(data.error || `Fehler ${res.status}`);
+  return data;
+};
+const post = (url, body={}) => api(url,{method:"POST",body:JSON.stringify(body)});
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function parseConfig(s){try{return JSON.parse(s?.config||"{}")}catch{return {}}}
+function isMainSpace(s){return !!s && state.spaces.length>0 && s.id===state.spaces[0].id}
+function showAuth(){$("#authView").hidden=false;$("#appView").hidden=true}
+function showApp(){$("#authView").hidden=true;$("#appView").hidden=false}
+function switchAuth(panel){$("#loginPanel").hidden=panel!=="login";$("#setupPanel").hidden=panel!=="setup"}
+$("#showSetup").addEventListener("click",()=>switchAuth("setup"));
+$("#showLogin").addEventListener("click",()=>switchAuth("login"));
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await post("/api/auth/login",Object.fromEntries(new FormData(e.currentTarget)));await boot()}catch(err){toast(err.message)}});
+$("#setupForm").addEventListener("submit",async e=>{e.preventDefault();try{await post("/api/auth/setup",Object.fromEntries(new FormData(e.currentTarget)));toast("Familien-Hub erstellt!");await boot()}catch(err){toast(err.message)}});
+$("#logoutBtn").addEventListener("click",async()=>{try{await post("/api/auth/logout");state.me=null;showAuth();toast("Abgemeldet")}catch(e){toast(e.message)}});
+$("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+$("#addSpaceBtn").addEventListener("click",()=>spaceDialog());
+$("#customizeBtn").addEventListener("click",()=>settingsDialog());
+$("#topAvatar").addEventListener("click",()=>settingsDialog());
+$("#modalClose").addEventListener("click",()=>$("#modal").close());
+document.addEventListener("click",e=>{const nav=e.target.closest("[data-page]");if(nav){state.page=nav.dataset.page;renderPage()}});
+async function boot(){
+  try{
+    const data=await api("/api/auth/me");state.me=data.user;state.family=data.family;
+    state.spaces=await api("/api/spaces").then(x=>x.spaces);
+    $("#familyName").textContent=state.family.name;$("#userName").textContent=state.me.displayName;
+    $("#userRole").textContent=state.me.role==="admin"?"Administrator":"Mitglied";
+    $("#userAvatar").textContent=(state.me.displayName||"M")[0].toUpperCase();$("#topAvatar").textContent=(state.me.displayName||"M")[0].toUpperCase();
+    $("#usersNav").hidden=state.me.role!=="admin";showApp();
+    if(!state.activeSpace||!state.spaces.some(s=>s.id===state.activeSpace))state.activeSpace=state.spaces[0]?.id||null;
+    renderSpaces();renderPage();
+  }catch(e){showAuth()}
+}
+function renderSpaces(){
+ const el=$("#spaceList");
+ el.innerHTML=state.spaces.map(s=>`<button class="space-item ${s.id===state.activeSpace?"active":""}" data-space="${esc(s.id)}"><span class="space-symbol">${s.visibility==="family"?"◉":"◈"}</span><span>${esc(s.name)}</span></button>`).join("");
+ el.querySelectorAll("[data-space]").forEach(b=>b.addEventListener("click",()=>{state.activeSpace=b.dataset.space;state.page="dashboard";renderSpaces();renderPage();$("#sidebar").classList.remove("open")}));
+}
+function heading(title,subtitle,action=""){return `<div class="section-head"><div><h1>${title}</h1><div class="muted-small">${subtitle}</div></div>${action}</div>`}
+function active(){return state.spaces.find(s=>s.id===state.activeSpace)}
+function applyAppearance(cfg){
+ const theme=THEMES[cfg.theme]||THEMES.dark;
+ const root=document.documentElement;
+ ["--bg","--panel","--panel2","--line","--text","--muted"].forEach((k,i)=>root.style.setProperty(k,theme.vars[i]));
+ const accent=cfg.accent||"#8b9cff";
+ root.style.setProperty("--accent",accent);
+ root.style.setProperty("--accent-soft",hexToRgba(accent,.16));
+ root.style.setProperty("--accent-border",hexToRgba(accent,.38));
+ document.body.dataset.theme=cfg.theme||"dark";
+}
+function hexToRgba(hex,a){const h=String(hex).replace("#","");if(!/^[0-9a-f]{6}$/i.test(h))return `rgba(139,156,255,${a})`;const n=parseInt(h,16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
+function renderPage(){
+ const titles={dashboard:"Dashboard",vault:"WebVault",notes:"Notes",users:"Benutzer",settings:"Einstellungen"};
+ $("#pageTitle").textContent=titles[state.page]||"Dashboard";
+ if(state.page==="dashboard")renderDashboard();else if(state.page==="vault")renderVault();else if(state.page==="notes")renderNotes();else if(state.page==="users")renderUsers();else renderSettings();
+}
+function renderDashboard(){
+ const s=active();
+ if(!s){$("#content").innerHTML=heading("Dein Dashboard","Erstelle deinen ersten Space.")+`<div class="empty-state"><b>Noch kein Space vorhanden</b><button class="button primary" id="emptySpace">Space erstellen</button></div>`;$("#emptySpace").onclick=spaceDialog;return}
+ const cfg=parseConfig(s);applyAppearance(cfg);
+ const widgets=(Array.isArray(cfg.widgets)&&cfg.widgets.length?cfg.widgets:DEFAULT_WIDGETS).filter(w=>WIDGETS[w]&&(w!=="awake"||isMainSpace(s)));
+ $("#content").innerHTML=`<div class="welcome-row"><div><p class="eyebrow">${esc(s.name.toUpperCase())} · ${s.visibility==="family"?"FAMILY SPACE":"PERSONAL SPACE"}</p><h1>Hallo, ${esc(state.me.displayName)}.</h1><p class="muted">Dein Space. Deine Regeln. Dein Überblick.</p></div><button class="button soft" id="customizeInline">✦ Space anpassen</button></div><div class="widget-grid" id="widgetGrid"></div>`;
+ $("#customizeInline").onclick=settingsDialog;
+ const grid=$("#widgetGrid");
+ grid.innerHTML=widgets.map((w,i)=>widgetMarkup(w,i)).join("");
+ bindWidgetActions();
+ enableWidgetDrag(grid,widgets);
+ const tick=()=>{const d=new Date(),t=$("#clockValue"),dt=$("#clockDate");if(t)t.textContent=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});if(dt)dt.textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
+ tick();clearInterval(window.clockTimer);window.clockTimer=setInterval(tick,1000);
+}
+function widgetMarkup(w,i){
+ const m=WIDGETS[w];let body="";
+ if(w==="clock")body=`<div class="widget-value" id="clockValue">--:--</div><div class="widget-sub" id="clockDate"></div>`;
+ else if(w==="weather")body=`<div class="widget-value" id="weatherValue">Wetter laden …</div><div class="widget-sub" id="weatherSub">Stadt in den Einstellungen festlegen</div><button class="widget-action" data-widget="weather">Ort einstellen ↗</button>`;
+ else if(w==="awake")body=`<div class="widget-value" id="awakeValue">Dein Tages-Check-in</div><div class="widget-sub" id="awakeSub">Wie bist du heute gestartet?</div><button class="widget-action" data-widget="awake">Check-in öffnen ↗</button>`;
+ else body=`<div class="widget-value">${w==="vault"?"Deine Links":w==="spaces"?state.spaces.length+" Spaces":w==="quicknote"?"Gedanken festhalten":"Gemeinsam"}</div><div class="widget-sub">${m[2]}</div><button class="widget-action" data-widget="${w}">${w==="vault"?"WebVault öffnen":w==="quicknote"?"Notiz erstellen":w==="spaces"?"Spaces ansehen":"Öffnen"} →</button>`;
+ return `<article class="widget ${i===0?"wide":""}" draggable="true" data-widget-card="${w}"><div class="widget-head"><span>${m[1]}</span><span class="widget-tools"><span class="drag-handle" title="Ziehen zum Verschieben">⠿</span><span class="widget-icon">${m[0]}</span></span></div>${body}</article>`;
+}
+function enableWidgetDrag(grid,widgets){
+ let dragging=null;
+ grid.querySelectorAll("[data-widget-card]").forEach(card=>{
+  card.addEventListener("dragstart",e=>{dragging=card.dataset.widgetCard;card.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragging)});
+  card.addEventListener("dragend",()=>{card.classList.remove("dragging");grid.querySelectorAll(".drag-over").forEach(x=>x.classList.remove("drag-over"));dragging=null});
+  card.addEventListener("dragover",e=>{e.preventDefault();if(card.dataset.widgetCard!==dragging)card.classList.add("drag-over")});
+  card.addEventListener("dragleave",()=>card.classList.remove("drag-over"));
+  card.addEventListener("drop",async e=>{e.preventDefault();card.classList.remove("drag-over");const from=widgets.indexOf(dragging),to=widgets.indexOf(card.dataset.widgetCard);if(from<0||to<0||from===to)return;const next=[...widgets];next.splice(to,0,next.splice(from,1)[0]);const cfg=parseConfig(active());cfg.widgets=next;try{await saveConfig(cfg,false);renderDashboard();toast("Widget-Reihenfolge gespeichert")}catch(err){toast(err.message)}});
+ });
+}
+function bindWidgetActions(){
+ $("#widgetGrid").querySelectorAll("[data-widget]").forEach(b=>b.addEventListener("click",()=>{const w=b.dataset.widget;if(w==="vault"){state.page="vault";renderPage()}else if(w==="quicknote")noteDialog();else if(w==="weather")weatherDialog();else if(w==="awake")awakeDialog();else toast("Deine Spaces findest du links.")}));
+ const cfg=parseConfig(active());if(cfg.widgets?.includes("weather"))loadWeather(cfg.weatherCity||"");
+ if(cfg.widgets?.includes("awake")&&isMainSpace(active()))loadTodayAwake();
+}
+async function loadWeather(city){
+ if(!city){const v=$("#weatherValue");if(v)v.textContent="Ort festlegen";return}
+ const val=$("#weatherValue"),sub=$("#weatherSub");if(val)val.textContent="Lade Wetter …";
+ try{
+  const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=de&format=json`).then(r=>r.json());
+  if(!geo.results?.length)throw new Error("Stadt nicht gefunden");
+  const place=geo.results[0];
+  const d=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`).then(r=>r.json());
+  if(val)val.textContent=`${Math.round(d.current.temperature_2m)} °C`;
+  if(sub)sub.textContent=`${place.name} · ${weatherLabel(d.current.weather_code)} · gefühlt ${Math.round(d.current.apparent_temperature)} °C · Wind ${Math.round(d.current.wind_speed_10m)} km/h`;
+ }catch(e){if(val)val.textContent="Wetter nicht verfügbar";if(sub)sub.textContent=e.message}
+}
+function weatherLabel(code){if(code===0)return "Klar";if([1,2,3].includes(code))return "Bewölkt";if([45,48].includes(code))return "Nebel";if([51,53,55,61,63,65,80,81,82].includes(code))return "Regen";if([71,73,75,85,86].includes(code))return "Schnee";if([95,96,99].includes(code))return "Gewitter";return "Wetter"}
+async function loadTodayAwake(){
+ try{const d=await api(`/api/awake?spaceId=${encodeURIComponent(active().id)}`);state.awake=d.logs||[];const today=new Date().toISOString().slice(0,10),entry=state.awake.find(x=>x.logDate===today);const v=$("#awakeValue"),s=$("#awakeSub");if(v)v.textContent=entry?`Heute: ${entry.wakeStatus==="awake"?"Wach":"Noch müde"}`:"Noch kein Check-in";if(s)s.textContent=entry?`Schlaf ${entry.sleepQuality}/5 · Stimmung ${entry.mood}/5`:"Trag ein, wie dein Morgen läuft."}catch(e){const s=$("#awakeSub");if(s)s.textContent=e.message}
+}
+async function renderVault(){
+ $("#content").innerHTML=heading("WebVault","Deine gespeicherten Webseiten und Fundstücke.",`<button class="button primary" id="addBookmark">＋ Link speichern</button>`)+`<div class="item-list" id="bookmarkList"><div class="empty-state">Lade deine Sammlung …</div></div>`;
+ $("#addBookmark").onclick=bookmarkDialog;
+ try{const data=await api("/api/bookmarks");state.bookmarks=data.bookmarks;$("#bookmarkList").innerHTML=state.bookmarks.length?state.bookmarks.map(b=>`<div class="list-card"><div class="widget-icon">↗</div><div class="item-main"><strong>${esc(b.title)}</strong><small>${esc(b.url)} ${b.category?"· "+esc(b.category):""}</small></div><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Öffnen ↗</a></div>`).join(""):`<div class="empty-state"><b>Dein WebVault ist noch leer.</b>Speichere deinen ersten Link.</div>`}catch(e){toast(e.message)}
+}
+async function renderNotes(){
+ $("#content").innerHTML=heading("Notes","Deine Gedanken und Ideen.",`<button class="button primary" id="addNote">＋ Neue Notiz</button>`)+`<div class="item-list" id="noteList"><div class="empty-state">Lade Notizen …</div></div>`;$("#addNote").onclick=noteDialog;
+ try{const data=await api("/api/notes");state.notes=data.notes;$("#noteList").innerHTML=state.notes.length?state.notes.map(n=>`<div class="list-card"><div class="widget-icon">▤</div><div class="item-main"><strong>${esc(n.title)}</strong><small>${esc(n.body.slice(0,180))}</small></div><button class="icon-button" data-edit="${n.id}">✎</button></div>`).join(""):`<div class="empty-state"><b>Noch keine Notizen.</b>Halte deine Gedanken fest.</div>`;$("#noteList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>noteDialog(state.notes.find(n=>n.id===b.dataset.edit)))}catch(e){toast(e.message)}
+}
+async function renderUsers(){
+ if(state.me.role!=="admin"){state.page="dashboard";renderPage();return}
+ $("#content").innerHTML=heading("Benutzer","Verwalte die Profile in eurem Familien-Hub.",`<button class="button primary" id="addUser">＋ Benutzer anlegen</button>`)+`<div class="item-list" id="userList">Lade Benutzer …</div>`;$("#addUser").onclick=userDialog;
+ try{const d=await api("/api/users");$("#userList").innerHTML=d.users.map(u=>`<div class="list-card"><div class="avatar">${esc(u.displayName[0].toUpperCase())}</div><div class="item-main"><strong>${esc(u.displayName)}</strong><small>@${esc(u.username)} · ${u.role==="admin"?"Administrator":"Mitglied"}</small></div></div>`).join("")}catch(e){toast(e.message)}
+}
+function renderSettings(){
+ const s=active();const cfg=parseConfig(s);applyAppearance(cfg);
+ $("#content").innerHTML=heading("Einstellungen","Gestalte deinen Space bis ins Detail.")+`
+ <div class="settings-layout">
+  <section class="settings-panel"><div class="settings-title"><span>◐</span><div><strong>Darstellung</strong><small>Theme und Akzentfarben</small></div></div>
+   <label class="field">Theme<select id="settingTheme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}" ${cfg.theme===k?"selected":""}>${v.label}</option>`).join("")}</select></label>
+   <label class="field">Akzentfarbe<div class="color-row"><input id="settingAccent" type="color" value="${cfg.accent||"#8b9cff"}"><span id="accentHex">${cfg.accent||"#8b9cff"}</span></div></label>
+   <div class="accent-presets">${["#8b9cff","#43c6ac","#f0a35e","#e879a8","#65a9e8","#b18ae8"].map(c=>`<button type="button" class="accent-swatch" data-accent="${c}" style="--swatch:${c}" aria-label="Akzent ${c}"></button>`).join("")}</div>
+   <button class="button primary" id="saveAppearance">Darstellung speichern</button>
+  </section>
+  <section class="settings-panel"><div class="settings-title"><span>▦</span><div><strong>Widgets</strong><small>Auswahl und Reihenfolge</small></div></div>
+   <p class="muted-small">Ziehe Widgets im Dashboard an eine andere Position. Hier kannst du sie ein- oder ausblenden.</p>
+   <div class="widget-options">${Object.entries(WIDGETS).filter(([k])=>k!=="awake"||isMainSpace(s)).map(([k,v])=>`<label class="toggle-row"><span>${v[0]} ${v[1]}</span><input type="checkbox" name="settingWidgets" value="${k}" ${(cfg.widgets||DEFAULT_WIDGETS.filter(w=>w!=="awake"||isMainSpace(s))).includes(k)?"checked":""}></label>`).join("")}</div>
+   <button class="button primary" id="saveWidgets">Widgets speichern</button>
+  </section>
+  <section class="settings-panel"><div class="settings-title"><span>▣</span><div><strong>Space</strong><small>Name und Sichtbarkeit</small></div></div>
+   <p class="settings-space-name">${esc(s?.name||"Kein Space")}</p><button class="button soft" id="editSpace">Space bearbeiten</button>
+  </section>
+ </div>`;
+ $("#settingTheme").onchange=()=>applyAppearance({...cfg,theme:$("#settingTheme").value,accent:$("#settingAccent").value});
+ $("#settingAccent").oninput=()=>{$("#accentHex").textContent=$("#settingAccent").value;applyAppearance({...cfg,theme:$("#settingTheme").value,accent:$("#settingAccent").value})};
+ $("#content").querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{$("#settingAccent").value=b.dataset.accent;$("#settingAccent").dispatchEvent(new Event("input"))});
+ $("#saveAppearance").onclick=()=>saveConfig({...cfg,theme:$("#settingTheme").value,accent:$("#settingAccent").value});
+ $("#saveWidgets").onclick=()=>{const selected=[...$("#content").querySelectorAll('input[name="settingWidgets"]:checked')].map(x=>x.value);saveConfig({...cfg,widgets:selected})};
+ $("#editSpace").onclick=()=>spaceDialog(s);
+}
+function modal(title,body,submitText,callback){
+ const d=$("#modal"),c=$("#modalContent");c.innerHTML=`<p class="eyebrow">MAGUSPACE</p><h2>${title}</h2>${body}<button class="button primary" type="button" id="modalSubmit">${submitText}</button>`;
+ d.showModal();$("#modalSubmit").onclick=async()=>{try{await callback(new FormData($("#modalForm")));if(d.open)d.close()}catch(e){toast(e.message)}};
+ $("#modalForm").onsubmit=e=>e.preventDefault();
+}
+function field(label,name,placeholder="",value="",type="text"){return `<label class="field">${label}<input name="${name}" type="${type}" placeholder="${placeholder}" value="${esc(value)}" required></label>`}
+function spaceDialog(s=null){modal(s?"Space bearbeiten":"Neuen Space erstellen",`${field("Name","name","z. B. Gaming",s?.name||"")}<label class="field">Sichtbarkeit<select name="visibility"><option value="personal" ${s?.visibility!=="family"?"selected":""}>Nur für mich</option><option value="family" ${s?.visibility==="family"?"selected":""}>Gemeinsam mit Familie</option></select></label>`,"Speichern",async f=>{const payload={name:f.get("name"),visibility:f.get("visibility")};if(s)await post("/api/spaces/update",{id:s.id,...payload});else await post("/api/spaces",payload);state.spaces=(await api("/api/spaces")).spaces;state.activeSpace=s?.id||state.spaces[state.spaces.length-1]?.id;renderSpaces();renderPage();toast("Space gespeichert")})}
+async function saveConfig(cfg,refresh=true){if(!active())return;await post("/api/spaces/update",{id:active().id,config:cfg});state.spaces=(await api("/api/spaces")).spaces;if(refresh)renderPage();toast("Space angepasst")}
+function settingsDialog(){state.page="settings";renderPage()}
+function weatherDialog(){const cfg=parseConfig(active());modal("Wetter-Ort festlegen",`${field("Stadt","city","z. B. Weißenfels",cfg.weatherCity||"")}`,"Ort speichern",async f=>{await saveConfig({...cfg,weatherCity:f.get("city").trim()});})}
+function awakeDialog(){
+ if(!isMainSpace(active())){toast("Das Awake-Log gibt es nur im Main Space.");return}
+ const today=new Date().toISOString().slice(0,10);
+ const existing=state.awake.find(x=>x.logDate===today)||{};
+ modal("Dein Awake-Log",`
+ <label class="field">Datum<input name="logDate" type="date" value="${today}" required></label>
+ <label class="field">Wie wach fühlst du dich?<select name="wakeStatus"><option value="awake" ${existing.wakeStatus==="awake"?"selected":""}>Schon wach</option><option value="sleepy" ${existing.wakeStatus==="sleepy"?"selected":""}>Noch müde</option></select></label>
+ <label class="field">Wie gut hast du geschlafen? <select name="sleepQuality">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(existing.sleepQuality||3)===n?"selected":""}>${n}/5</option>`).join("")}</select></label>
+ <label class="field">Wie geht es dir heute? <select name="mood">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(existing.mood||3)===n?"selected":""}>${n}/5</option>`).join("")}</select></label>
+ <label class="field">Notiz (optional)<textarea name="note" rows="3" maxlength="1000" placeholder="Was möchtest du festhalten?">${esc(existing.note||"")}</textarea></label>
+ <p class="muted-small">Dein Eintrag bleibt privat in deinem Profil.</p>`,"Check-in speichern",async f=>{await post("/api/awake",{spaceId:active().id,logDate:f.get("logDate"),wakeStatus:f.get("wakeStatus"),sleepQuality:Number(f.get("sleepQuality")),mood:Number(f.get("mood")),note:f.get("note")});await loadTodayAwake();toast("Awake-Log gespeichert")});
+}
+function bookmarkDialog(){modal("Link speichern",`${field("Titel","title","z. B. Cloudflare Docs")} ${field("URL","url","https://example.com")} ${field("Kategorie (optional)","category","Development")}`,"Link speichern",async f=>{await post("/api/bookmarks",{title:f.get("title"),url:f.get("url"),category:f.get("category")});toast("Link gespeichert");renderVault()})}
+function noteDialog(n=null){modal(n?"Notiz bearbeiten":"Neue Notiz",`${field("Titel","title","Idee, Gedanke …",n?.title||"")}<label class="field">Inhalt<textarea name="body" rows="6" required>${esc(n?.body||"")}</textarea></label>`,"Notiz speichern",async f=>{await post("/api/notes",{id:n?.id,title:f.get("title"),body:f.get("body")});toast("Notiz gespeichert");renderNotes()})}
+function userDialog(){modal("Benutzer anlegen",`${field("Anzeigename","displayName","Profilname")} ${field("Benutzername","username","Benutzername")} ${field("Passwort","password","Mindestens 10 Zeichen","","password")}<label class="field">Rolle<select name="role"><option value="member">Mitglied</option><option value="admin">Administrator</option></select></label>`,"Benutzer erstellen",async f=>{await post("/api/users",{displayName:f.get("displayName"),username:f.get("username"),password:f.get("password"),role:f.get("role")});toast("Benutzer angelegt");renderUsers()})}
+boot();
