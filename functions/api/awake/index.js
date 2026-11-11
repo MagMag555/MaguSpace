@@ -1,5 +1,5 @@
 import {json,fail,requireUser,id} from "../../_lib.js";
-function validDate(v){return typeof v==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))}
+function validDate(v){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))}
 async function mainSpace(db,u){return db.prepare("SELECT id FROM spaces WHERE family_id=? AND owner_id=? ORDER BY created_at ASC LIMIT 1").bind(u.family_id,u.user_id).first()}
 function localClock(timeZone){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
@@ -37,7 +37,7 @@ export async function onRequestPost(c){
  const main=await mainSpace(c.env.DB,u);if(!main||b.spaceId!==main.id)return fail("Das Awake-Log ist nur im Main Space verfügbar.",403);
  if(Object.prototype.hasOwnProperty.call(b,"bedtime")){
   const bedtime=String(b.bedtime||"");
-  if(bedtime&&!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(bedtime))return fail("Bitte gib eine gültige Schlafenszeit an.");
+  if(bedtime&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(bedtime))return fail("Bitte gib eine gültige Schlafenszeit an.");
   const timeZone=safeTimeZone(b.timeZone);
   await c.env.DB.prepare("INSERT INTO awake_settings(id,family_id,user_id,bedtime,time_zone,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET bedtime=excluded.bedtime,time_zone=excluded.time_zone,updated_at=excluded.updated_at").bind(id(),u.family_id,u.user_id,bedtime||null,timeZone,Date.now()).run();
  }
