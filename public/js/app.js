@@ -1,5 +1,5 @@
 const $ = (s, r=document) => r.querySelector(s);
-const state = { me:null, family:null, spaces:[], activeSpace:null, page:"dashboard", bookmarks:[], notes:[], awake:[], awakeMembers:[] };
+const state = { me:null, family:null, spaces:[], activeSpace:null, page:"dashboard", bookmarks:[], notes:[], awake:[], awakeMembers:[], awakeSettings:{bedtime:"",timeZone:"Europe/Berlin"} };
 const DEFAULT_WIDGETS = ["clock","quicknote","vault","spaces","weather","awake","network"];
 const WIDGETS = {
   clock:["◷","Uhr & Datum","Deine lokale Zeit"],
@@ -151,15 +151,15 @@ async function loadWeather(city){
 function weatherLabel(code){if(code===0)return "Klar";if([1,2,3].includes(code))return "Bewölkt";if([45,48].includes(code))return "Nebel";if([51,53,55,61,63,65,80,81,82].includes(code))return "Regen";if([71,73,75,85,86].includes(code))return "Schnee";if([95,96,99].includes(code))return "Gewitter";return "Wetter"}
 async function loadTodayAwake(){
  try{
-  const today=new Date().toISOString().slice(0,10);
+  const today=new Intl.DateTimeFormat("en-CA").format(new Date());
   const d=await api(`/api/awake?spaceId=${encodeURIComponent(active().id)}&date=${today}`);
-  state.awake=d.logs||[];state.awakeMembers=d.members||[];
+  state.awake=d.logs||[];state.awakeMembers=d.members||[];state.awakeSettings=d.settings||{bedtime:"",timeZone:"Europe/Berlin"};
   const entry=state.awake.find(x=>x.logDate===today);
   const v=$("#awakeValue"),s=$("#awakeSub"),list=$("#awakeMembers");
-  if(v)v.textContent=entry?`Dein Status: ${entry.wakeStatus==="awake"?"Wach":"Noch müde"}`:"Dein Status: Noch offen";
+  if(v)v.textContent=entry?`Dein Status: ${entry.wakeStatus==="awake"?"Wach":"Schläft"}`:"Dein Status: Noch offen";
   if(s)s.textContent=entry?`Schlaf ${entry.sleepQuality}/5 · Stimmung ${entry.mood}/5 (nur für dich)`:"Setze deinen Status mit einem Check-in.";
   if(list)list.innerHTML=state.awakeMembers.map(member=>{
-   const status=member.wakeStatus==="awake"?"Wach":member.wakeStatus==="sleepy"?"Noch müde":"Noch kein Status";
+   const status=member.wakeStatus==="awake"?"Wach":member.wakeStatus==="sleepy"?"Schläft":"Noch kein Status";
    const cls=member.wakeStatus==="awake"?"is-awake":member.wakeStatus==="sleepy"?"is-sleepy":"is-unknown";
    return `<div class="awake-member"><span class="awake-member-name">${esc(member.displayName)}</span><span class="awake-member-status ${cls}">${status}</span></div>`;
   }).join("")||'<div class="muted-small">Noch keine Familienmitglieder vorhanden.</div>';
@@ -268,15 +268,22 @@ function settingsDialog(){state.page="settings";renderPage()}
 function weatherDialog(){const cfg=parseConfig(active());modal("Wetter-Ort festlegen",`${field("Stadt","city","z. B. Weißenfels",cfg.weatherCity||"")}`,"Ort speichern",async f=>{await saveConfig({...cfg,weatherCity:f.get("city").trim()});})}
 function awakeDialog(){
  if(!isMainSpace(active())){toast("Das Awake-Log gibt es nur im Main Space.");return}
- const today=new Date().toISOString().slice(0,10);
+ const today=new Intl.DateTimeFormat("en-CA").format(new Date());
  const existing=state.awake.find(x=>x.logDate===today)||{};
+ const pref=state.awakeSettings||{bedtime:"",timeZone:"Europe/Berlin"};
  modal("Dein Awake-Log",`
- <label class="field">Datum<input name="logDate" type="date" value="${today}" required></label>
- <label class="field">Wie wach fühlst du dich?<select name="wakeStatus"><option value="awake" ${existing.wakeStatus==="awake"?"selected":""}>Schon wach</option><option value="sleepy" ${existing.wakeStatus==="sleepy"?"selected":""}>Noch müde</option></select></label>
+ <label class="field">Dein Status<select name="wakeStatus"><option value="awake" ${existing.wakeStatus==="awake"?"selected":""}>Wach</option><option value="sleepy" ${existing.wakeStatus==="sleepy"?"selected":""}>Schläft</option></select></label>
+ <label class="field">Automatische Schlafenszeit<input name="bedtime" type="time" value="${esc(pref.bedtime||"")}"></label>
+ <p class="muted-small">Ab dieser Uhrzeit wird dein Status automatisch auf „Schläft“ gesetzt. Leer lassen, um die Automatik auszuschalten. Du kannst deinen Status jederzeit manuell ändern.</p>
  <label class="field">Wie gut hast du geschlafen? <select name="sleepQuality">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(existing.sleepQuality||3)===n?"selected":""}>${n}/5</option>`).join("")}</select></label>
  <label class="field">Wie geht es dir heute? <select name="mood">${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(existing.mood||3)===n?"selected":""}>${n}/5</option>`).join("")}</select></label>
  <label class="field">Notiz (optional)<textarea name="note" rows="3" maxlength="1000" placeholder="Was möchtest du festhalten?">${esc(existing.note||"")}</textarea></label>
- <p class="muted-small">Dein Wach-Status ist für alle Familienmitglieder sichtbar. Schlafqualität, Stimmung und Notiz bleiben privat.</p>`,"Check-in speichern",async f=>{await post("/api/awake",{spaceId:active().id,logDate:f.get("logDate"),wakeStatus:f.get("wakeStatus"),sleepQuality:Number(f.get("sleepQuality")),mood:Number(f.get("mood")),note:f.get("note")});await loadTodayAwake();toast("Awake-Log gespeichert")});
+ <p class="muted-small">Dein Wach-/Schlafstatus ist für alle Familienmitglieder sichtbar. Schlafqualität, Stimmung und Notiz bleiben privat.</p>`,"Speichern",async f=>{
+  const timeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||"Europe/Berlin";
+  await post("/api/awake",{spaceId:active().id,bedtime:f.get("bedtime"),timeZone});
+  await post("/api/awake",{spaceId:active().id,logDate:today,wakeStatus:f.get("wakeStatus"),sleepQuality:Number(f.get("sleepQuality")),mood:Number(f.get("mood")),note:f.get("note")});
+  await loadTodayAwake();toast("Status und Schlafenszeit gespeichert");
+ });
 }
 function bookmarkDialog(){modal("Link speichern",`${field("Titel","title","z. B. Cloudflare Docs")} ${field("URL","url","https://example.com")} ${field("Kategorie (optional)","category","Development")}`,"Link speichern",async f=>{await post("/api/bookmarks",{title:f.get("title"),url:f.get("url"),category:f.get("category")});toast("Link gespeichert");renderVault()})}
 function noteDialog(n=null){modal(n?"Notiz bearbeiten":"Neue Notiz",`${field("Titel","title","Idee, Gedanke …",n?.title||"")}<label class="field">Inhalt<textarea name="body" rows="6" required>${esc(n?.body||"")}</textarea></label>`,"Notiz speichern",async f=>{await post("/api/notes",{id:n?.id,title:f.get("title"),body:f.get("body")});toast("Notiz gespeichert");renderNotes()})}
