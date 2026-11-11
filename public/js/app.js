@@ -82,9 +82,9 @@ function applyAppearance(cfg){
 }
 function hexToRgba(hex,a){const h=String(hex).replace("#","");if(!/^[0-9a-f]{6}$/i.test(h))return `rgba(139,156,255,${a})`;const n=parseInt(h,16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
 function renderPage(){
- const titles={dashboard:"Dashboard",vault:"WebVault",notes:"Notes",users:"Benutzer",settings:"Einstellungen",board:"Familien-Pinnwand",tasks:"Aufgaben"};
+ const titles={dashboard:"Dashboard",vault:"WebVault",notes:"Notes",users:"Benutzer",settings:"Einstellungen",board:"Familien-Pinnwand",tasks:"Aufgaben",phonebook:"Telefonbuch"};
  $("#pageTitle").textContent=titles[state.page]||"Dashboard";
- if(state.page==="dashboard")renderDashboard();else if(state.page==="vault")renderVault();else if(state.page==="notes")renderNotes();else if(state.page==="users")renderUsers();else if(state.page==="board")renderFamilyBoard();else if(state.page==="tasks")renderFamilyTasks();else renderSettings();
+ if(state.page==="dashboard")renderDashboard();else if(state.page==="vault")renderVault();else if(state.page==="notes")renderNotes();else if(state.page==="users")renderUsers();else if(state.page==="board")renderFamilyBoard();else if(state.page==="tasks")renderFamilyTasks();else if(state.page==="phonebook")renderPhonebook();else renderSettings();
 }
 function renderDashboard(){
  const s=active();
@@ -172,7 +172,12 @@ async function renderVault(){
 }
 async function renderNotes(){
  $("#content").innerHTML=heading("Notes","Deine Gedanken und Ideen.",`<button class="button primary" id="addNote">＋ Neue Notiz</button>`)+`<div class="item-list" id="noteList"><div class="empty-state">Lade Notizen …</div></div>`;$("#addNote").onclick=noteDialog;
- try{const data=await api("/api/notes");state.notes=data.notes;$("#noteList").innerHTML=state.notes.length?state.notes.map(n=>`<div class="list-card"><div class="widget-icon">▤</div><div class="item-main"><strong>${esc(n.title)}</strong><small>${esc(n.body.slice(0,180))}</small></div><button class="icon-button" data-edit="${n.id}">✎</button></div>`).join(""):`<div class="empty-state"><b>Noch keine Notizen.</b>Halte deine Gedanken fest.</div>`;$("#noteList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>noteDialog(state.notes.find(n=>n.id===b.dataset.edit)))}catch(e){toast(e.message)}
+ try{
+  const data=await api("/api/notes");state.notes=data.notes;
+  $("#noteList").innerHTML=state.notes.length?state.notes.map(n=>`<div class="list-card"><div class="widget-icon">▤</div><div class="item-main"><strong>${esc(n.title)}</strong><small>${esc(n.body.slice(0,180))}</small></div><button class="icon-button" data-edit="${esc(n.id)}" title="Bearbeiten">✎</button><button class="button soft" data-delete-note="${esc(n.id)}" type="button">Entfernen</button></div>`).join(""):`<div class="empty-state"><b>Noch keine Notizen.</b>Halte deine Gedanken fest.</div>`;
+  $("#noteList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>noteDialog(state.notes.find(n=>n.id===b.dataset.edit)));
+  $("#noteList").querySelectorAll("[data-delete-note]").forEach(b=>b.onclick=async()=>{if(!confirm("Diese Notiz wirklich endgültig löschen?"))return;try{await api("/api/notes",{method:"DELETE",body:JSON.stringify({id:b.dataset.deleteNote})});toast("Notiz gelöscht");renderNotes()}catch(e){toast(e.message)}});
+ }catch(e){toast(e.message)}
 }
 async function renderUsers(){
  if(state.me.role!=="admin"){state.page="dashboard";renderPage();return}
@@ -200,6 +205,23 @@ async function renderFamilyTasks(){
   $("#taskList").querySelectorAll("[data-delete-task]").forEach(b=>b.onclick=async()=>{if(!confirm("Diese Aufgabe wirklich entfernen?"))return;try{await api("/api/family-tasks",{method:"DELETE",body:JSON.stringify({id:b.dataset.deleteTask})});toast("Aufgabe entfernt");renderFamilyTasks()}catch(e){toast(e.message)}});
  }catch(e){toast(e.message)}
 }
+async function renderPhonebook(){
+ $("#content").innerHTML=heading("Familien-Telefonbuch","Telefonnummern, die eure Familie miteinander teilen möchte.",'<button class="button primary" id="editPhoneEntry">＋ Meine Nummer</button>')+'<div class="item-list" id="phonebookList">Lade Telefonbuch …</div>';
+ $("#editPhoneEntry").onclick=phonebookDialog;
+ try{
+  const d=await api("/api/phonebook");
+  $("#phonebookList").innerHTML=d.entries.length?d.entries.map(entry=>'<div class="list-card"><div class="avatar">☎</div><div class="item-main"><strong>'+esc(entry.displayName)+'</strong><small>'+esc(entry.phone)+'</small></div><a class="button soft" href="tel:'+encodeURIComponent(entry.phone)+'">Anrufen</a>'+(entry.userId===state.me.id?'<button class="button soft" data-edit-phone="1" type="button">Bearbeiten</button><button class="button soft" data-delete-phone="1" type="button">Entfernen</button>':'')+'</div>').join(""):'<div class="empty-state"><b>Noch keine Nummern eingetragen.</b>Füge deine Nummer hinzu, wenn du sie mit deiner Familie teilen möchtest.</div>';
+  const own=d.entries.find(entry=>entry.userId===state.me.id);
+  $("#editPhoneEntry").textContent=own?"✎ Meine Nummer bearbeiten":"＋ Meine Nummer";
+  $("#editPhoneEntry").onclick=()=>phonebookDialog(own);
+  $("#phonebookList").querySelectorAll("[data-edit-phone]").forEach(b=>b.onclick=()=>phonebookDialog(own));
+  $("#phonebookList").querySelectorAll("[data-delete-phone]").forEach(b=>b.onclick=async()=>{if(!confirm("Deine Telefonnummer aus dem Familien-Telefonbuch entfernen?"))return;try{await api("/api/phonebook",{method:"DELETE"});toast("Telefonnummer entfernt");renderPhonebook()}catch(e){toast(e.message)}});
+ }catch(e){toast(e.message)}
+}
+function phonebookDialog(entry=null){
+ modal(entry?"Meine Telefonnummer bearbeiten":"Meine Telefonnummer eintragen",field("Telefonnummer","phone","+49 123 456789",entry?.phone||"","tel")+'<p class="muted-small">Deine Nummer wird nur angemeldeten Mitgliedern deiner Familie angezeigt. Trage sie nur ein, wenn du sie mit ihnen teilen möchtest.</p>',"Speichern",async f=>{await post("/api/phonebook",{phone:f.get("phone").trim()});toast("Telefonnummer gespeichert");renderPhonebook()});
+}
+
 function familyTaskDialog(){modal("Neue Familien-Aufgabe",field("Aufgabe","title","z. B. Einkauf erledigen"),"Hinzufügen",async f=>{await post("/api/family-tasks",{title:f.get("title")});toast("Aufgabe hinzugefügt");renderFamilyTasks()})}
 
 function renderSettings(){
