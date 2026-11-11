@@ -12,3 +12,12 @@ export async function onRequestPost(c){
  await c.env.DB.prepare("INSERT INTO family_posts(id,family_id,user_id,title,body,created_at) VALUES(?,?,?,?,?,?)").bind(id(),u.family_id,u.user_id,title,body,Date.now()).run();
  return json({ok:true},201);
 }
+
+export async function onRequestDelete(c){
+ const u=await requireUser(c);if(!u)return fail("Nicht angemeldet.",401);
+ let b;try{b=await c.request.json()}catch{return fail("Ungültige Anfrage")}
+ if(!b.id)return fail("Beitrags-ID fehlt.");
+ const r=await c.env.DB.prepare("DELETE FROM family_posts WHERE id=? AND family_id=?").bind(b.id,u.family_id).run();
+ if(!r.meta.changes)return fail("Beitrag nicht gefunden.",404);
+ return json({ok:true});
+}
