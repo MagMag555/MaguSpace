@@ -1,6 +1,6 @@
 const $ = (s, r=document) => r.querySelector(s);
 const state = { me:null, family:null, spaces:[], activeSpace:null, page:"dashboard", bookmarks:[], notes:[], awake:[], awakeMembers:[], awakeSettings:{bedtime:"",timeZone:"Europe/Berlin"} };
-const DEFAULT_WIDGETS = ["clock","quicknote","vault","spaces","weather","awake","network","tasks","board","phonebook","smarthome"];
+const DEFAULT_WIDGETS = ["clock","quicknote","vault","spaces","weather","awake","network","tasks","board","phonebook","smarthome","relax"];
 const WIDGETS = {
   clock:["◷","Uhr & Datum","Deine lokale Zeit"],
   quicknote:["▤","Schnellnotiz","Notizen für später"],
@@ -13,7 +13,8 @@ const WIDGETS = {
   tasks:["✓","Familien-Aufgaben","Offene Aufgaben im Überblick"],
   board:["▤","Pinnwand","Neueste Familiennachricht"],
   phonebook:["☎","Telefonbuch","Geteilte Familiennummern"],
-  smarthome:["⌂","Smart Home","Noch nicht verfügbar"]
+  smarthome:["⌂","Smart Home","Noch nicht verfügbar"],
+  relax:["☾","Relax-Hub","Eine kleine Pause für Kopf und Alltag"]
 };
 const WALLPAPERS = {
  plain:{label:"Ohne Wallpaper",value:"none"},
@@ -90,9 +91,9 @@ function applyAppearance(cfg){
 }
 function hexToRgba(hex,a){const h=String(hex).replace("#","");if(!/^[0-9a-f]{6}$/i.test(h))return `rgba(139,156,255,${a})`;const n=parseInt(h,16);return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`}
 function renderPage(){
- const titles={dashboard:"Dashboard",vault:"WebVault",notes:"Notes",users:"Benutzer",settings:"Einstellungen",board:"Familien-Pinnwand",tasks:"Aufgaben",phonebook:"Telefonbuch"};
+ const titles={dashboard:"Dashboard",vault:"WebVault",notes:"Notes",users:"Benutzer",settings:"Einstellungen",board:"Familien-Pinnwand",tasks:"Aufgaben",phonebook:"Telefonbuch",relax:"Relax-Hub"};
  $("#pageTitle").textContent=titles[state.page]||"Dashboard";
- if(state.page==="dashboard")renderDashboard();else if(state.page==="vault")renderVault();else if(state.page==="notes")renderNotes();else if(state.page==="users")renderUsers();else if(state.page==="board")renderFamilyBoard();else if(state.page==="tasks")renderFamilyTasks();else if(state.page==="phonebook")renderPhonebook();else renderSettings();
+ if(state.page==="dashboard")renderDashboard();else if(state.page==="vault")renderVault();else if(state.page==="notes")renderNotes();else if(state.page==="users")renderUsers();else if(state.page==="board")renderFamilyBoard();else if(state.page==="tasks")renderFamilyTasks();else if(state.page==="phonebook")renderPhonebook();else if(state.page==="relax")renderRelaxHub();else renderSettings();
 }
 function renderDashboard(){
  const s=active();
@@ -117,6 +118,7 @@ function widgetMarkup(w,i){
  else if(w==="tasks")body=`<div class="widget-value" id="tasksWidgetValue">Lade …</div><div class="widget-sub" id="tasksWidgetSub">Offene Familien-Aufgaben</div><button class="widget-action" data-widget="tasks">Aufgaben öffnen →</button>`;
  else if(w==="board")body=`<div class="widget-value" id="boardWidgetValue">Lade …</div><div class="widget-sub" id="boardWidgetSub">Neueste Nachricht</div><button class="widget-action" data-widget="board">Pinnwand öffnen →</button>`;
  else if(w==="phonebook")body=`<div class="widget-value" id="phonebookWidgetValue">Lade …</div><div class="widget-sub" id="phonebookWidgetSub">Geteilte Einträge</div><button class="widget-action" data-widget="phonebook">Telefonbuch öffnen →</button>`;
+ else if(w==="relax")body=`<div class="widget-value">Zeit zum Durchatmen</div><div class="widget-sub">Atemübungen und ruhige Einschlafbegleitung – ganz ohne Leistungsdruck.</div><button class="widget-action" data-widget="relax">Relax-Hub öffnen →</button>`;
  else if(w==="smarthome")body=`<div class="widget-value">Deaktiviert</div><div class="widget-sub">Smart-Home-Anbindung ist noch nicht verfügbar. Hier erscheint später die Geräteübersicht.</div><button class="widget-action" type="button" disabled>Demnächst verfügbar</button>`;
  else body=`<div class="widget-value">${w==="vault"?"Deine Links":w==="spaces"?state.spaces.length+" Spaces":w==="quicknote"?"Gedanken festhalten":"Gemeinsam"}</div><div class="widget-sub">${m[2]}</div><button class="widget-action" data-widget="${w}">${w==="vault"?"WebVault öffnen":w==="quicknote"?"Notiz erstellen":w==="spaces"?"Spaces ansehen":"Öffnen"} →</button>`;
  return `<article class="widget ${i===0?"wide":""}" draggable="true" data-widget-card="${w}"><div class="widget-head"><span>${m[1]}</span><span class="widget-tools"><span class="drag-handle" title="Ziehen zum Verschieben">⠿</span><span class="widget-icon">${m[0]}</span></span></div>${body}</article>`;
@@ -132,7 +134,7 @@ function enableWidgetDrag(grid,widgets){
  });
 }
 function bindWidgetActions(){
- $("#widgetGrid").querySelectorAll("[data-widget]").forEach(b=>b.addEventListener("click",()=>{const w=b.dataset.widget;if(w==="vault"){state.page="vault";renderPage()}else if(w==="quicknote")noteDialog();else if(w==="weather")weatherDialog();else if(w==="awake")awakeDialog();else if(w==="network")updateNetworkStatus();else if(w==="tasks"||w==="board"||w==="phonebook"){state.page=w==="tasks"?"tasks":w==="board"?"board":"phonebook";renderPage()}else toast("Deine Spaces findest du links.")}));
+ $("#widgetGrid").querySelectorAll("[data-widget]").forEach(b=>b.addEventListener("click",()=>{const w=b.dataset.widget;if(w==="vault"){state.page="vault";renderPage()}else if(w==="quicknote")noteDialog();else if(w==="weather")weatherDialog();else if(w==="awake")awakeDialog();else if(w==="network")updateNetworkStatus();else if(w==="tasks"||w==="board"||w==="phonebook"||w==="relax"){state.page=w==="tasks"?"tasks":w==="board"?"board":w==="phonebook"?"phonebook":"relax";renderPage()}else toast("Deine Spaces findest du links.")}));
  const cfg=parseConfig(active());if(cfg.widgets?.includes("weather"))loadWeather(cfg.weatherCity||"");
  if(cfg.widgets?.includes("network")){updateNetworkStatus();clearInterval(window.networkTimer);window.networkTimer=setInterval(updateNetworkStatus,20000);}
  if(cfg.widgets?.includes("tasks"))loadTaskWidget();
@@ -242,6 +244,76 @@ function phonebookDialog(entry=null){
 }
 
 function familyTaskDialog(){modal("Neue Familien-Aufgabe",field("Aufgabe","title","z. B. Einkauf erledigen"),"Hinzufügen",async f=>{await post("/api/family-tasks",{title:f.get("title")});toast("Aufgabe hinzugefügt");renderFamilyTasks()})}
+
+
+const relaxSession={timer:null,mode:null,elapsed:0,paused:true};
+function renderRelaxHub(){
+ clearInterval(relaxSession.timer);relaxSession.timer=null;relaxSession.mode=null;relaxSession.elapsed=0;relaxSession.paused=true;
+ $("#content").innerHTML=heading("Relax-Hub","Ein ruhiger Ort für eine kleine Pause – ohne Ziele, Druck oder Bewertung.")+`
+ <div class="relax-intro"><div class="relax-intro-orb" aria-hidden="true"><span>☾</span></div><div><p class="eyebrow">TAKE A BREATH</p><h2>Du musst gerade nichts schaffen.</h2><p class="muted">Such dir einen ruhigen Moment. Du kannst jederzeit abbrechen oder einfach normal weiteratmen.</p></div></div>
+ <div class="relax-grid">
+  <section class="relax-card breathing-card">
+   <div class="relax-card-head"><span class="relax-symbol">◌</span><span class="tiny-label">2 MINUTEN · RUHIGER RHYTHMUS</span></div>
+   <h2>Sanftes Atmen</h2><p class="muted">Atme bequem durch die Nase ein und langsam wieder aus. Kein Luftanhalten und nichts erzwingen.</p>
+   <div class="breath-stage"><div class="breath-orbit orbit-one"></div><div class="breath-orbit orbit-two"></div><div class="breath-circle" id="breathCircle"><span id="breathPhase">Bereit?</span></div></div>
+   <div class="relax-timer" id="breathTimer">02:00</div><p class="relax-guidance" id="breathGuidance" aria-live="polite">Wenn es angenehm ist: etwa 4 Sekunden ein, 6 Sekunden aus. Atme jederzeit in deinem natürlichen Tempo.</p>
+   <div class="relax-controls"><button class="button primary" id="breathToggle" type="button">Übung starten</button><button class="button soft" id="breathReset" type="button">Zurücksetzen</button></div>
+  </section>
+  <section class="relax-card sleep-card">
+   <div class="relax-card-head"><span class="relax-symbol">☾</span><span class="tiny-label">5 MINUTEN · RUNTERFAHREN</span></div>
+   <h2>Schlafmodus</h2><p class="muted">Eine kleine Einschlafbegleitung, wenn du schlafen möchtest, aber noch nicht zur Ruhe kommst.</p>
+   <div class="sleep-scene" id="sleepScene" aria-hidden="true"><div class="sleep-moon"></div><span class="sleep-star star-a">✦</span><span class="sleep-star star-b">·</span><span class="sleep-star star-c">✧</span><span class="sleep-hill hill-a"></span><span class="sleep-hill hill-b"></span></div>
+   <div class="relax-timer" id="sleepTimer">05:00</div><p class="relax-guidance" id="sleepGuidance" aria-live="polite">Mach es dir bequem. Lass Stirn, Schultern und Hände locker. Dein Atem darf ganz natürlich kommen und gehen.</p>
+   <div class="relax-controls"><button class="button primary" id="sleepToggle" type="button">Ruhemodus starten</button><button class="button soft" id="sleepReset" type="button">Zurücksetzen</button></div>
+  </section>
+ </div>
+ <p class="relax-footnote">Kleiner Hinweis: Wenn dir beim Atmen unwohl oder schwindelig wird, beende die Übung und atme ganz normal weiter. Du musst nicht einschlafen – Ausruhen zählt auch.</p>`;
+ $("#breathToggle").onclick=()=>toggleRelax("breath");
+ $("#sleepToggle").onclick=()=>toggleRelax("sleep");
+ $("#breathReset").onclick=()=>resetRelax("breath");
+ $("#sleepReset").onclick=()=>resetRelax("sleep");
+ updateRelaxUI();
+}
+function toggleRelax(mode){
+ if(relaxSession.mode===mode&&!relaxSession.paused){clearInterval(relaxSession.timer);relaxSession.timer=null;relaxSession.paused=true;updateRelaxUI();return}
+ clearInterval(relaxSession.timer);relaxSession.timer=null;
+ if(relaxSession.mode!==mode){relaxSession.mode=mode;relaxSession.elapsed=0}
+ relaxSession.paused=false;updateRelaxUI();
+ relaxSession.timer=setInterval(()=>{
+  relaxSession.elapsed++;
+  const limit=relaxSession.mode==="breath"?120:300;
+  if(relaxSession.elapsed>=limit){relaxSession.elapsed=limit;clearInterval(relaxSession.timer);relaxSession.timer=null;relaxSession.paused=true}
+  updateRelaxUI();
+ },1000);
+}
+function resetRelax(mode){
+ clearInterval(relaxSession.timer);relaxSession.timer=null;relaxSession.mode=mode;relaxSession.elapsed=0;relaxSession.paused=true;updateRelaxUI();
+}
+function updateRelaxUI(){
+ const mode=relaxSession.mode,active=mode&&!relaxSession.paused;
+ const breathElapsed=mode==="breath"?relaxSession.elapsed:0;
+ const sleepElapsed=mode==="sleep"?relaxSession.elapsed:0;
+ const breathLeft=Math.max(0,120-breathElapsed),sleepLeft=Math.max(0,300-sleepElapsed);
+ const fmt=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+ const breathTimer=$("#breathTimer"),sleepTimer=$("#sleepTimer"),circle=$("#breathCircle"),phase=$("#breathPhase"),guide=$("#breathGuidance");
+ if(breathTimer)breathTimer.textContent=fmt(breathLeft);
+ if(sleepTimer)sleepTimer.textContent=fmt(sleepLeft);
+ if(circle)circle.classList.toggle("is-running",active&&mode==="breath");
+ if(phase){
+  if(mode==="breath"&&active)phase.textContent=relaxSession.elapsed%10<4?"Einatmen":"Ausatmen";
+  else if(mode==="breath"&&breathLeft===0)phase.textContent="Gut gemacht";
+  else phase.textContent="Bereit?";
+ }
+ if(guide&&mode==="breath"){
+  guide.textContent=active?(relaxSession.elapsed%10<4?"Sanft einatmen – ohne besonders tief zu ziehen.":"Langsam ausatmen – locker und ohne Druck."):breathLeft===0?"Die zwei Minuten sind vorbei. Du kannst noch einen Moment ruhig sitzen bleiben.":"Starte, wenn du bereit bist. Du kannst jederzeit normal weiteratmen.";
+ }
+ if(guide&&mode!=="breath")guide.textContent="Wenn du magst, lass den Tag für einen Moment los. Du musst nichts lösen und nichts erzwingen.";
+ const sleepScene=$("#sleepScene");if(sleepScene)sleepScene.classList.toggle("is-running",active&&mode==="sleep");
+ const breathBtn=$("#breathToggle"),sleepBtn=$("#sleepToggle");
+ if(breathBtn)breathBtn.textContent=mode==="breath"&&active?"Pausieren":breathLeft===0&&mode==="breath"?"Fertig":"Übung starten";
+ if(sleepBtn)sleepBtn.textContent=mode==="sleep"&&active?"Pausieren":sleepLeft===0&&mode==="sleep"?"Ruhemodus beendet":"Ruhemodus starten";
+ if(sleepLeft===0&&mode==="sleep"&&$("#sleepGuidance"))$("#sleepGuidance").textContent="Der Ruhemodus ist vorbei. Wenn du noch wach bist, bleib einfach bequem liegen und lass den Schlaf kommen, wenn er kommt.";
+}
 
 function renderSettings(){
  const s=active();const cfg=parseConfig(s);applyAppearance(cfg);
