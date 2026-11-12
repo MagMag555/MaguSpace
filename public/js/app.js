@@ -278,6 +278,7 @@ function toggleRelax(mode){
  if(relaxSession.mode===mode&&!relaxSession.paused){clearInterval(relaxSession.timer);relaxSession.timer=null;relaxSession.paused=true;updateRelaxUI();return}
  clearInterval(relaxSession.timer);relaxSession.timer=null;
  if(relaxSession.mode!==mode){relaxSession.mode=mode;relaxSession.elapsed=0}
+ else if(relaxSession.elapsed>=(mode==="breath"?120:300)){relaxSession.elapsed=0}
  relaxSession.paused=false;updateRelaxUI();
  relaxSession.timer=setInterval(()=>{
   relaxSession.elapsed++;
@@ -312,7 +313,7 @@ function updateRelaxUI(){
  const breathBtn=$("#breathToggle"),sleepBtn=$("#sleepToggle");
  if(breathBtn)breathBtn.textContent=mode==="breath"&&active?"Pausieren":breathLeft===0&&mode==="breath"?"Fertig":"Übung starten";
  if(sleepBtn)sleepBtn.textContent=mode==="sleep"&&active?"Pausieren":sleepLeft===0&&mode==="sleep"?"Ruhemodus beendet":"Ruhemodus starten";
- if(sleepLeft===0&&mode==="sleep"&&$("#sleepGuidance"))$("#sleepGuidance").textContent="Der Ruhemodus ist vorbei. Wenn du noch wach bist, bleib einfach bequem liegen und lass den Schlaf kommen, wenn er kommt.";
+ const sleepText=$("#sleepGuidance");if(sleepText&&mode==="sleep")sleepText.textContent=sleepLeft===0?"Der Ruhemodus ist vorbei. Wenn du noch wach bist, bleib einfach bequem liegen und lass den Schlaf kommen, wenn er kommt.":active?"Lass den Tag für einen Moment los. Du musst nichts lösen und nichts erzwingen. Dein Atem darf ganz natürlich kommen und gehen.":"Mach es dir bequem. Lass Stirn, Schultern und Hände locker. Dein Atem darf ganz natürlich kommen und gehen.";
 }
 
 function renderSettings(){
