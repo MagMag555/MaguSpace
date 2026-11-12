@@ -9,7 +9,11 @@ const WIDGETS = {
   family:["⌂","Familien-Hub","Gemeinsam organisiert"],
   weather:["☀","Wetter","Aktuelles Wetter für deine Stadt"],
   awake:["☼","Awake-Log","Dein täglicher Check-in"],
-  network:["⌁","Verbindung","Internetstatus dieses Geräts"],\n  tasks:["✓","Familien-Aufgaben","Offene Aufgaben im Überblick"],\n  board:["▤","Pinnwand","Neueste Familiennachricht"],\n  phonebook:["☎","Telefonbuch","Geteilte Familiennummern"],\n  smarthome:["⌂","Smart Home","Noch nicht verfügbar"]
+  network:["⌁","Verbindung","Internetstatus dieses Geräts"],
+  tasks:["✓","Familien-Aufgaben","Offene Aufgaben im Überblick"],
+  board:["▤","Pinnwand","Neueste Familiennachricht"],
+  phonebook:["☎","Telefonbuch","Geteilte Familiennummern"],
+  smarthome:["⌂","Smart Home","Noch nicht verfügbar"]
 };
 const WALLPAPERS = {
  plain:{label:"Ohne Wallpaper",value:"none"},
@@ -35,7 +39,11 @@ function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("sh
 function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function parseConfig(s){try{return JSON.parse(s?.config||"{}")}catch{return {}}}
 function isMainSpace(s){return !!s && state.spaces.length>0 && s.id===state.spaces[0].id}
-function renderProfileAvatars(){\n const avatar=state.me?.avatar||"";\n for(const el of [$("#userAvatar"),$("#topAvatar")]){if(!el)continue;el.textContent="";el.style.background=state.me?.profileAccent||"var(--accent)";el.style.color="#11172a";if(avatar.startsWith("https://")){const img=document.createElement("img");img.src=avatar;img.alt="";img.referrerPolicy="no-referrer";img.className="profile-avatar-image";el.append(img)}else el.textContent=avatar||((state.me?.displayName||"M")[0].toUpperCase());}\n}\nfunction showAuth(){$("#authView").hidden=false;$("#appView").hidden=true}
+function renderProfileAvatars(){
+ const avatar=state.me?.avatar||"";
+ for(const el of [$("#userAvatar"),$("#topAvatar")]){if(!el)continue;el.textContent="";el.style.background=state.me?.profileAccent||"var(--accent)";el.style.color="#11172a";if(avatar.startsWith("https://")){const img=document.createElement("img");img.src=avatar;img.alt="";img.referrerPolicy="no-referrer";img.className="profile-avatar-image";el.append(img)}else el.textContent=avatar||((state.me?.displayName||"M")[0].toUpperCase());}
+}
+function showAuth(){$("#authView").hidden=false;$("#appView").hidden=true}
 function showApp(){$("#authView").hidden=true;$("#appView").hidden=false}
 function switchAuth(panel){$("#loginPanel").hidden=panel!=="login";$("#setupPanel").hidden=panel!=="setup"}
 $("#showSetup").addEventListener("click",()=>switchAuth("setup"));
@@ -105,7 +113,11 @@ function widgetMarkup(w,i){
  if(w==="clock")body=`<div class="widget-value" id="clockValue">--:--</div><div class="widget-sub" id="clockDate"></div>`;
  else if(w==="weather")body=`<div class="widget-value" id="weatherValue">Wetter laden …</div><div class="widget-sub" id="weatherSub">Stadt in den Einstellungen festlegen</div><button class="widget-action" data-widget="weather">Ort einstellen ↗</button>`;
  else if(w==="awake")body=`<div class="widget-value" id="awakeValue">Dein Tages-Check-in</div><div class="widget-sub" id="awakeSub">Wie bist du heute gestartet?</div><div class="awake-members-head">Familienstatus heute</div><div class="awake-members" id="awakeMembers"><div class="muted-small">Lade Status …</div></div><button class="widget-action" data-widget="awake">Eigenen Status ändern ↗</button>`;
- else if(w==="network")body=`<div class="widget-value" id="networkValue">Prüfe …</div><div class="widget-sub" id="networkSub">Internetverbindung dieses Geräts</div>`;\n else if(w==="tasks")body=`<div class="widget-value" id="tasksWidgetValue">Lade …</div><div class="widget-sub" id="tasksWidgetSub">Offene Familien-Aufgaben</div><button class="widget-action" data-widget="tasks">Aufgaben öffnen →</button>`;\n else if(w==="board")body=`<div class="widget-value" id="boardWidgetValue">Lade …</div><div class="widget-sub" id="boardWidgetSub">Neueste Nachricht</div><button class="widget-action" data-widget="board">Pinnwand öffnen →</button>`;\n else if(w==="phonebook")body=`<div class="widget-value" id="phonebookWidgetValue">Lade …</div><div class="widget-sub" id="phonebookWidgetSub">Geteilte Einträge</div><button class="widget-action" data-widget="phonebook">Telefonbuch öffnen →</button>`;\n else if(w==="smarthome")body=`<div class="widget-value">Deaktiviert</div><div class="widget-sub">Smart-Home-Anbindung ist noch nicht verfügbar. Hier erscheint später die Geräteübersicht.</div><button class="widget-action" type="button" disabled>Demnächst verfügbar</button>`;
+ else if(w==="network")body=`<div class="widget-value" id="networkValue">Prüfe …</div><div class="widget-sub" id="networkSub">Internetverbindung dieses Geräts</div>`;
+ else if(w==="tasks")body=`<div class="widget-value" id="tasksWidgetValue">Lade …</div><div class="widget-sub" id="tasksWidgetSub">Offene Familien-Aufgaben</div><button class="widget-action" data-widget="tasks">Aufgaben öffnen →</button>`;
+ else if(w==="board")body=`<div class="widget-value" id="boardWidgetValue">Lade …</div><div class="widget-sub" id="boardWidgetSub">Neueste Nachricht</div><button class="widget-action" data-widget="board">Pinnwand öffnen →</button>`;
+ else if(w==="phonebook")body=`<div class="widget-value" id="phonebookWidgetValue">Lade …</div><div class="widget-sub" id="phonebookWidgetSub">Geteilte Einträge</div><button class="widget-action" data-widget="phonebook">Telefonbuch öffnen →</button>`;
+ else if(w==="smarthome")body=`<div class="widget-value">Deaktiviert</div><div class="widget-sub">Smart-Home-Anbindung ist noch nicht verfügbar. Hier erscheint später die Geräteübersicht.</div><button class="widget-action" type="button" disabled>Demnächst verfügbar</button>`;
  else body=`<div class="widget-value">${w==="vault"?"Deine Links":w==="spaces"?state.spaces.length+" Spaces":w==="quicknote"?"Gedanken festhalten":"Gemeinsam"}</div><div class="widget-sub">${m[2]}</div><button class="widget-action" data-widget="${w}">${w==="vault"?"WebVault öffnen":w==="quicknote"?"Notiz erstellen":w==="spaces"?"Spaces ansehen":"Öffnen"} →</button>`;
  return `<article class="widget ${i===0?"wide":""}" draggable="true" data-widget-card="${w}"><div class="widget-head"><span>${m[1]}</span><span class="widget-tools"><span class="drag-handle" title="Ziehen zum Verschieben">⠿</span><span class="widget-icon">${m[0]}</span></span></div>${body}</article>`;
 }
@@ -122,14 +134,21 @@ function enableWidgetDrag(grid,widgets){
 function bindWidgetActions(){
  $("#widgetGrid").querySelectorAll("[data-widget]").forEach(b=>b.addEventListener("click",()=>{const w=b.dataset.widget;if(w==="vault"){state.page="vault";renderPage()}else if(w==="quicknote")noteDialog();else if(w==="weather")weatherDialog();else if(w==="awake")awakeDialog();else if(w==="network")updateNetworkStatus();else if(w==="tasks"||w==="board"||w==="phonebook"){state.page=w==="tasks"?"tasks":w==="board"?"board":"phonebook";renderPage()}else toast("Deine Spaces findest du links.")}));
  const cfg=parseConfig(active());if(cfg.widgets?.includes("weather"))loadWeather(cfg.weatherCity||"");
- if(cfg.widgets?.includes("network")){updateNetworkStatus();clearInterval(window.networkTimer);window.networkTimer=setInterval(updateNetworkStatus,20000);}\n if(cfg.widgets?.includes("tasks"))loadTaskWidget();\n if(cfg.widgets?.includes("board"))loadBoardWidget();\n if(cfg.widgets?.includes("phonebook"))loadPhonebookWidget();
+ if(cfg.widgets?.includes("network")){updateNetworkStatus();clearInterval(window.networkTimer);window.networkTimer=setInterval(updateNetworkStatus,20000);}
+ if(cfg.widgets?.includes("tasks"))loadTaskWidget();
+ if(cfg.widgets?.includes("board"))loadBoardWidget();
+ if(cfg.widgets?.includes("phonebook"))loadPhonebookWidget();
  clearInterval(window.awakeTimer);
  if(cfg.widgets?.includes("awake")&&isMainSpace(active())){
   loadTodayAwake();
   window.awakeTimer=setInterval(()=>{if($("#awakeMembers"))loadTodayAwake()},30000);
  }
 }
-\nasync function loadTaskWidget(){try{const d=await api("/api/family-tasks");const open=(d.tasks||[]).filter(t=>!t.done).length;const v=$("#tasksWidgetValue"),s=$("#tasksWidgetSub");if(v)v.textContent=String(open);if(s)s.textContent=open===1?"1 Aufgabe offen":`${open} Aufgaben offen`}catch{const v=$("#tasksWidgetValue");if(v)v.textContent="Nicht verfügbar"}}\nasync function loadBoardWidget(){try{const d=await api("/api/family-board");const latest=d.posts?.[0];const v=$("#boardWidgetValue"),s=$("#boardWidgetSub");if(v)v.textContent=latest?latest.title:"Noch leer";if(s)s.textContent=latest?`Von ${latest.author||"Familienmitglied"} · ${new Date(latest.createdAt).toLocaleDateString("de-DE")}`:"Noch keine Familiennachrichten"}catch{const v=$("#boardWidgetValue");if(v)v.textContent="Nicht verfügbar"}}\nasync function loadPhonebookWidget(){try{const d=await api("/api/phonebook");const n=(d.entries||[]).length;const v=$("#phonebookWidgetValue"),s=$("#phonebookWidgetSub");if(v)v.textContent=String(n);if(s)s.textContent=n===1?"1 Nummer geteilt":`${n} Nummern geteilt`}catch{const v=$("#phonebookWidgetValue");if(v)v.textContent="Nicht verfügbar"}}\nasync function updateNetworkStatus(){
+
+async function loadTaskWidget(){try{const d=await api("/api/family-tasks");const open=(d.tasks||[]).filter(t=>!t.done).length;const v=$("#tasksWidgetValue"),s=$("#tasksWidgetSub");if(v)v.textContent=String(open);if(s)s.textContent=open===1?"1 Aufgabe offen":`${open} Aufgaben offen`}catch{const v=$("#tasksWidgetValue");if(v)v.textContent="Nicht verfügbar"}}
+async function loadBoardWidget(){try{const d=await api("/api/family-board");const latest=d.posts?.[0];const v=$("#boardWidgetValue"),s=$("#boardWidgetSub");if(v)v.textContent=latest?latest.title:"Noch leer";if(s)s.textContent=latest?`Von ${latest.author||"Familienmitglied"} · ${new Date(latest.createdAt).toLocaleDateString("de-DE")}`:"Noch keine Familiennachrichten"}catch{const v=$("#boardWidgetValue");if(v)v.textContent="Nicht verfügbar"}}
+async function loadPhonebookWidget(){try{const d=await api("/api/phonebook");const n=(d.entries||[]).length;const v=$("#phonebookWidgetValue"),s=$("#phonebookWidgetSub");if(v)v.textContent=String(n);if(s)s.textContent=n===1?"1 Nummer geteilt":`${n} Nummern geteilt`}catch{const v=$("#phonebookWidgetValue");if(v)v.textContent="Nicht verfügbar"}}
+async function updateNetworkStatus(){
  const value=$("#networkValue"),sub=$("#networkSub");if(!value)return;
  if(!navigator.onLine){value.textContent="Offline";if(sub)sub.textContent="Dieses Gerät meldet keine Netzwerkverbindung.";return}
  try{const response=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});if(!response.ok)throw new Error("Server nicht erreichbar");value.textContent="Online";if(sub)sub.textContent="MaguSpace-Server ist erreichbar."}
@@ -228,7 +247,8 @@ function renderSettings(){
  const s=active();const cfg=parseConfig(s);applyAppearance(cfg);
  $("#content").innerHTML=heading("Einstellungen","Gestalte deinen Space bis ins Detail.")+`
  <div class="settings-layout">
-  <section class="settings-panel"><div class="settings-title"><span>♙</span><div><strong>Dein Profil</strong><small>Anzeigename, Avatar und Profilfarbe</small></div></div><button class="button soft" id="editProfile">Profil bearbeiten</button></section>\n  <section class="settings-panel"><div class="settings-title"><span>◐</span><div><strong>Darstellung</strong><small>Theme und Akzentfarben</small></div></div>
+  <section class="settings-panel"><div class="settings-title"><span>♙</span><div><strong>Dein Profil</strong><small>Anzeigename, Avatar und Profilfarbe</small></div></div><button class="button soft" id="editProfile">Profil bearbeiten</button></section>
+  <section class="settings-panel"><div class="settings-title"><span>◐</span><div><strong>Darstellung</strong><small>Theme und Akzentfarben</small></div></div>
    <label class="field">Theme<select id="settingTheme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}" ${cfg.theme===k?"selected":""}>${v.label}</option>`).join("")}</select></label>
    <label class="field">Akzentfarbe<div class="color-row"><input id="settingAccent" type="color" value="${cfg.accent||"#8b9cff"}"><span id="accentHex">${cfg.accent||"#8b9cff"}</span></div></label>
    <div class="accent-presets">${["#8b9cff","#43c6ac","#f0a35e","#e879a8","#65a9e8","#b18ae8"].map(c=>`<button type="button" class="accent-swatch" data-accent="${c}" style="--swatch:${c}" aria-label="Akzent ${c}"></button>`).join("")}</div>
@@ -254,7 +274,8 @@ function renderSettings(){
  $("#content").querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{$("#settingAccent").value=b.dataset.accent;$("#settingAccent").dispatchEvent(new Event("input"))});
  $("#saveAppearance").onclick=()=>saveConfig({...cfg,theme:$("#settingTheme").value,accent:$("#settingAccent").value});
  $("#saveWidgets").onclick=()=>{const selected=[...$("#content").querySelectorAll('input[name="settingWidgets"]:checked')].map(x=>x.value);saveConfig({...cfg,widgets:selected})};
- $("#editSpace").onclick=()=>spaceDialog(s);\n $("#editProfile").onclick=profileDialog;
+ $("#editSpace").onclick=()=>spaceDialog(s);
+ $("#editProfile").onclick=profileDialog;
 }
 function modal(title,body,submitText,callback){
  const d=$("#modal"),c=$("#modalContent");c.innerHTML=`<p class="eyebrow">MAGUSPACE</p><h2>${title}</h2>${body}<button class="button primary" type="button" id="modalSubmit">${submitText}</button>`;
@@ -287,5 +308,10 @@ function awakeDialog(){
 }
 function bookmarkDialog(){modal("Link speichern",`${field("Titel","title","z. B. Cloudflare Docs")} ${field("URL","url","https://example.com")} ${field("Kategorie (optional)","category","Development")}`,"Link speichern",async f=>{await post("/api/bookmarks",{title:f.get("title"),url:f.get("url"),category:f.get("category")});toast("Link gespeichert");renderVault()})}
 function noteDialog(n=null){modal(n?"Notiz bearbeiten":"Neue Notiz",`${field("Titel","title","Idee, Gedanke …",n?.title||"")}<label class="field">Inhalt<textarea name="body" rows="6" required>${esc(n?.body||"")}</textarea></label>`,"Notiz speichern",async f=>{await post("/api/notes",{id:n?.id,title:f.get("title"),body:f.get("body")});toast("Notiz gespeichert");renderNotes()})}
-function profileDialog(){\n const avatar=state.me.avatar||"🙂";\n const accents=["#8b9cff","#43c6ac","#f0a35e","#e879a8","#65a9e8","#b18ae8","#70b879"];\n modal("Dein Profil bearbeiten",`${field("Anzeigename","displayName","Dein Name",state.me.displayName)}${field("Avatar (Emoji oder HTTPS-Bildadresse)","avatar","🙂",avatar)}<label class="field">Profilfarbe<select name="accent">${accents.map(c=>`<option value="${c}" ${(state.me.profileAccent||"#8b9cff")===c?"selected":""}>${c}</option>`).join("")}</select></label><p class="muted-small">Bei Bildadressen wird nur HTTPS akzeptiert. Ein Emoji funktioniert auch offline.</p>`,"Profil speichern",async f=>{const d=await post("/api/profile",{displayName:f.get("displayName"),avatar:f.get("avatar"),accent:f.get("accent")});state.me.displayName=d.profile.displayName;state.me.avatar=d.profile.avatar;state.me.profileAccent=d.profile.accent;$("#userName").textContent=state.me.displayName;renderProfileAvatars();toast("Profil gespeichert");renderPage()});\n}\nfunction userDialog(){modal("Benutzer anlegen",`${field("Anzeigename","displayName","Profilname")} ${field("Benutzername","username","Benutzername")} ${field("Passwort","password","Mindestens 10 Zeichen","","password")}<label class="field">Rolle<select name="role"><option value="member">Mitglied</option><option value="admin">Administrator</option></select></label>`,"Benutzer erstellen",async f=>{await post("/api/users",{displayName:f.get("displayName"),username:f.get("username"),password:f.get("password"),role:f.get("role")});toast("Benutzer angelegt");renderUsers()})}
+function profileDialog(){
+ const avatar=state.me.avatar||"🙂";
+ const accents=["#8b9cff","#43c6ac","#f0a35e","#e879a8","#65a9e8","#b18ae8","#70b879"];
+ modal("Dein Profil bearbeiten",`${field("Anzeigename","displayName","Dein Name",state.me.displayName)}${field("Avatar (Emoji oder HTTPS-Bildadresse)","avatar","🙂",avatar)}<label class="field">Profilfarbe<select name="accent">${accents.map(c=>`<option value="${c}" ${(state.me.profileAccent||"#8b9cff")===c?"selected":""}>${c}</option>`).join("")}</select></label><p class="muted-small">Bei Bildadressen wird nur HTTPS akzeptiert. Ein Emoji funktioniert auch offline.</p>`,"Profil speichern",async f=>{const d=await post("/api/profile",{displayName:f.get("displayName"),avatar:f.get("avatar"),accent:f.get("accent")});state.me.displayName=d.profile.displayName;state.me.avatar=d.profile.avatar;state.me.profileAccent=d.profile.accent;$("#userName").textContent=state.me.displayName;renderProfileAvatars();toast("Profil gespeichert");renderPage()});
+}
+function userDialog(){modal("Benutzer anlegen",`${field("Anzeigename","displayName","Profilname")} ${field("Benutzername","username","Benutzername")} ${field("Passwort","password","Mindestens 10 Zeichen","","password")}<label class="field">Rolle<select name="role"><option value="member">Mitglied</option><option value="admin">Administrator</option></select></label>`,"Benutzer erstellen",async f=>{await post("/api/users",{displayName:f.get("displayName"),username:f.get("username"),password:f.get("password"),role:f.get("role")});toast("Benutzer angelegt");renderUsers()})}
 boot();
