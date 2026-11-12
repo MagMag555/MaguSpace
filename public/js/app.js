@@ -14,7 +14,7 @@ const WIDGETS = {
   board:["▤","Pinnwand","Neueste Familiennachricht"],
   phonebook:["☎","Telefonbuch","Geteilte Familiennummern"],
   smarthome:["⌂","Smart Home","Noch nicht verfügbar"],
-  relax:["☾","Relax-Hub","Eine kleine Pause für Kopf und Alltag"]
+  relax:["●","Relax-Hub","Eine kleine Pause für Kopf und Alltag"]
 };
 const WALLPAPERS = {
  plain:{label:"Ohne Wallpaper",value:"none"},
@@ -72,8 +72,18 @@ async function boot(){
 }
 function renderSpaces(){
  const el=$("#spaceList");
- el.innerHTML=state.spaces.map(s=>`<button class="space-item ${s.id===state.activeSpace?"active":""}" data-space="${esc(s.id)}"><span class="space-symbol">${s.visibility==="family"?"◉":"◈"}</span><span>${esc(s.name)}</span></button>`).join("");
+ el.innerHTML=state.spaces.map(s=>`<div class="space-row"><button class="space-item ${s.id===state.activeSpace?"active":""}" data-space="${esc(s.id)}"><span class="space-symbol">${s.visibility==="family"?"◉":"◈"}</span><span class="space-name">${esc(s.name)}</span></button>${s.ownerId===state.me?.id||s.ownerId===state.me?.userId||s.ownerId===state.me?.user_id?`<button class="space-delete" type="button" data-delete-space="${esc(s.id)}" aria-label="Space ${esc(s.name)} entfernen" title="Space entfernen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg></button>`:""}</div>`).join("");
  el.querySelectorAll("[data-space]").forEach(b=>b.addEventListener("click",()=>{state.activeSpace=b.dataset.space;state.page="dashboard";renderSpaces();renderPage();$("#sidebar").classList.remove("open")}));
+ el.querySelectorAll("[data-delete-space]").forEach(b=>b.addEventListener("click",()=>{const space=state.spaces.find(s=>s.id===b.dataset.deleteSpace);if(space)confirmRemoveSpace(space)}));
+}
+function confirmRemoveSpace(space){
+ modal("Space entfernen",`<p class="muted">Möchtest du den Space <strong>${esc(space.name)}</strong> wirklich dauerhaft entfernen? Diese Aktion kann nicht rückgängig gemacht werden.</p><button class="button soft" type="button" id="cancelSpaceDelete">Abbrechen</button>`,"Space entfernen",async()=>{
+  await api("/api/spaces",{method:"DELETE",body:JSON.stringify({id:space.id})});
+  state.spaces=(await api("/api/spaces")).spaces;
+  if(state.activeSpace===space.id)state.activeSpace=state.spaces[0]?.id||null;
+  renderSpaces();renderPage();toast("Space entfernt");
+ });
+ $("#cancelSpaceDelete").onclick=()=>$("#modal").close();
 }
 function heading(title,subtitle,action=""){return `<div class="section-head"><div><h1>${title}</h1><div class="muted-small">${subtitle}</div></div>${action}</div>`}
 function active(){return state.spaces.find(s=>s.id===state.activeSpace)}
@@ -250,7 +260,7 @@ const relaxSession={timer:null,mode:null,elapsed:0,paused:true};
 function renderRelaxHub(){
  clearInterval(relaxSession.timer);relaxSession.timer=null;relaxSession.mode=null;relaxSession.elapsed=0;relaxSession.paused=true;
  $("#content").innerHTML=heading("Relax-Hub","Ein ruhiger Ort für eine kleine Pause – ohne Ziele, Druck oder Bewertung.")+`
- <div class="relax-intro"><div class="relax-intro-orb" aria-hidden="true"><span>☾</span></div><div><p class="eyebrow">TAKE A BREATH</p><h2>Du musst gerade nichts schaffen.</h2><p class="muted">Such dir einen ruhigen Moment. Du kannst jederzeit abbrechen oder einfach normal weiteratmen.</p></div></div>
+ <div class="relax-intro"><div class="relax-intro-orb" aria-hidden="true"></div><div><p class="eyebrow">TAKE A BREATH</p><h2>Du musst gerade nichts schaffen.</h2><p class="muted">Such dir einen ruhigen Moment. Du kannst jederzeit abbrechen oder einfach normal weiteratmen.</p></div></div>
  <div class="relax-grid">
   <section class="relax-card breathing-card">
    <div class="relax-card-head"><span class="relax-symbol">◌</span><span class="tiny-label">2 MINUTEN · RUHIGER RHYTHMUS</span></div>
@@ -260,7 +270,7 @@ function renderRelaxHub(){
    <div class="relax-controls"><button class="button primary" id="breathToggle" type="button">Übung starten</button><button class="button soft" id="breathReset" type="button">Zurücksetzen</button></div>
   </section>
   <section class="relax-card sleep-card">
-   <div class="relax-card-head"><span class="relax-symbol">☾</span><span class="tiny-label">5 MINUTEN · RUNTERFAHREN</span></div>
+   <div class="relax-card-head"><span class="relax-symbol">●</span><span class="tiny-label">5 MINUTEN · RUNTERFAHREN</span></div>
    <h2>Schlafmodus</h2><p class="muted">Eine kleine Einschlafbegleitung, wenn du schlafen möchtest, aber noch nicht zur Ruhe kommst.</p>
    <div class="sleep-scene" id="sleepScene" aria-hidden="true"><div class="sleep-moon"></div><span class="sleep-star star-a">✦</span><span class="sleep-star star-b">·</span><span class="sleep-star star-c">✧</span><span class="sleep-hill hill-a"></span><span class="sleep-hill hill-b"></span></div>
    <div class="relax-timer" id="sleepTimer">05:00</div><p class="relax-guidance" id="sleepGuidance" aria-live="polite">Mach es dir bequem. Lass Stirn, Schultern und Hände locker. Dein Atem darf ganz natürlich kommen und gehen.</p>
