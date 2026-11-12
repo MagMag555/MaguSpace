@@ -17,7 +17,7 @@ export async function onRequestDelete(c){
  const u=await requireUser(c);if(!u)return fail("Nicht angemeldet.",401);
  let b;try{b=await c.request.json()}catch{return fail("Ungültige Anfrage")}
  if(!b.id)return fail("Beitrags-ID fehlt.");
- const r=await c.env.DB.prepare("DELETE FROM family_posts WHERE id=? AND family_id=?").bind(b.id,u.family_id).run();
- if(!r.meta.changes)return fail("Beitrag nicht gefunden.",404);
+ const r=await c.env.DB.prepare("DELETE FROM family_posts WHERE id=? AND family_id=? AND (user_id=? OR ?='admin')").bind(b.id,u.family_id,u.user_id,u.role).run();
+ if(!r.meta.changes)return fail("Beitrag nicht gefunden oder du darfst ihn nicht entfernen.",404);
  return json({ok:true});
 }
