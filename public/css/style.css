@@ -24,3 +24,38 @@
 
 .profile-avatar-image{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .widget-action:disabled{opacity:.55;cursor:not-allowed;filter:none;transform:none}
+
+/* Relax-Hub */
+.relax-intro{display:flex;align-items:center;gap:25px;padding:28px 32px;margin-bottom:18px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 15% 50%,#8b9cff20,transparent 52%),var(--panel);overflow:hidden}
+.relax-intro h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em;margin:7px 0}
+.relax-intro .muted{max-width:620px;margin:0}
+.relax-intro-orb{width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#c7d4ff,#7184d7 48%,#34416f 75%);box-shadow:0 0 45px #8b9cff55;color:#18203c;font-size:38px}
+.relax-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.relax-card{min-width:0;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden}
+.relax-card h2{font-size:23px;letter-spacing:-.04em;margin:15px 0 6px}
+.relax-card>.muted{font-size:13px;min-height:42px;margin:0}
+.relax-card-head{display:flex;align-items:center;gap:11px}
+.relax-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:22px}
+.breath-stage{height:205px;position:relative;display:grid;place-items:center;margin:14px 0 4px;isolation:isolate}
+.breath-circle{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#d9e3ff,#8799e8 55%,#5266b4);box-shadow:0 0 45px #8b9cff66;color:#17203c;font-weight:800;font-size:13px;z-index:2;transform:scale(1);transition:transform .5s ease}
+.breath-circle.is-running{animation:breath-cycle 10s ease-in-out infinite}
+@keyframes breath-cycle{0%,100%{transform:scale(.82)}40%{transform:scale(1.25)}}
+.breath-orbit{position:absolute;width:158px;height:158px;border:1px solid var(--accent-border);border-radius:50%;opacity:.65}
+.orbit-two{width:194px;height:194px;opacity:.3}
+.relax-timer{text-align:center;font-size:26px;font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums;margin:7px 0}
+.relax-guidance{text-align:center;max-width:420px;min-height:40px;margin:0 auto 15px;color:var(--muted);font-size:12px;line-height:1.6}
+.relax-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.relax-controls .button{font-size:12px;padding:10px 14px}
+.sleep-scene{height:205px;position:relative;overflow:hidden;margin:14px 0 4px;border-radius:15px;background:linear-gradient(180deg,#111b36,#263b5b 72%,#43566d)}
+.sleep-moon{position:absolute;top:32px;right:24%;width:49px;height:49px;border-radius:50%;background:#e8e6d5;box-shadow:0 0 34px #d8ddf888}
+.sleep-star{position:absolute;color:#f1eddb;animation:star-twinkle 3.5s ease-in-out infinite}
+.star-a{top:27px;left:22%;font-size:17px}.star-b{top:66px;left:47%;font-size:25px;animation-delay:1s}.star-c{top:39px;right:17%;font-size:15px;animation-delay:1.8s}
+.sleep-hill{position:absolute;left:-8%;right:-8%;bottom:-60px;height:130px;border-radius:50% 50% 0 0;background:#263c48}
+.hill-b{left:38%;right:-20%;bottom:-78px;height:145px;background:#1b303b}
+.sleep-scene.is-running .sleep-moon{animation:moon-glow 5s ease-in-out infinite alternate}
+@keyframes star-twinkle{50%{opacity:.35;transform:scale(.85)}}
+@keyframes moon-glow{to{box-shadow:0 0 55px #d8ddf8cc}}
+.relax-footnote{margin:18px 2px;color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:900px){.relax-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.relax-intro{padding:22px;gap:15px}.relax-intro-orb{width:65px;height:65px;font-size:27px}.relax-card{padding:20px}}
+@media(prefers-reduced-motion:reduce){.breath-circle.is-running,.sleep-star,.sleep-scene.is-running .sleep-moon{animation:none!important}.breath-circle{transition:none}}
