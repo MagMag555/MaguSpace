@@ -1,5 +1,5 @@
 
-const CACHE = "maguspace-static-v5";
+const CACHE = "maguspace-static-v6";
 
 const ASSETS = [
   "/",
