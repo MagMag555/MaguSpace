@@ -1,7 +1,7 @@
 import {json,fail,requireUser,id} from "../../_lib.js";
 export async function onRequestGet(c){
  const u=await requireUser(c);if(!u)return fail("Nicht angemeldet.",401);
- const {results}=await c.env.DB.prepare("SELECT p.id,p.body,p.place,p.lat,p.lon,p.image,p.created_at AS createdAt,u.display_name AS author,COUNT(l.user_id) AS likes,MAX(CASE WHEN l.user_id=? THEN 1 ELSE 0 END) AS liked FROM map_posts p JOIN users u ON u.id=p.user_id LEFT JOIN map_likes l ON l.post_id=p.id WHERE p.family_id=? GROUP BY p.id ORDER BY p.created_at DESC LIMIT 100").bind(u.user_id,u.family_id).all();
+ const {results}=await c.env.DB.prepare("SELECT p.id,p.body,p.place,p.lat,p.lon,p.image,p.created_at AS createdAt,u.display_name AS author,CASE WHEN p.user_id=? OR ?='admin' THEN 1 ELSE 0 END AS canDelete,COUNT(l.user_id) AS likes,MAX(CASE WHEN l.user_id=? THEN 1 ELSE 0 END) AS liked FROM map_posts p JOIN users u ON u.id=p.user_id LEFT JOIN map_likes l ON l.post_id=p.id WHERE p.family_id=? GROUP BY p.id ORDER BY p.created_at DESC LIMIT 100").bind(u.user_id,u.role,u.user_id,u.family_id).all();
  return json({posts:results.map(p=>({...p,liked:!!p.liked}))});
 }
 export async function onRequestPost(c){
