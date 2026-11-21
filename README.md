@@ -79,6 +79,6 @@ maguspace/
 
 ## Foto-Wallpaper und Assistent
 - Eigene Foto-Wallpaper und Unschärfe werden pro Space in D1 gespeichert. Dafür ist die Migration `migrations/0008_space_wallpapers.sql` erforderlich. Auf einer bestehenden Datenbank nach den bisherigen Migrationen ausführen: `npx wrangler d1 execute maguspace-db --remote --file=./migrations/0008_space_wallpapers.sql`.
-- Der Assistent läuft über das Workers AI Binding `AI` (Modell `@cf/google/gemma-4-26b-a4b-it`). Die Chat-Einstellungen für Name, Charakter, Online-Recherche und Sprache werden in der Space-Konfiguration gespeichert.
+- Der Assistent läuft über das Workers AI Binding `AI` (Modell `@cf/zai-org/glm-4.7-flash`). Die Chat-Einstellungen für Name, Charakter, Online-Recherche und Sprache werden in der Space-Konfiguration gespeichert.
 - Die optionale Online-Recherche verwendet die Wikimedia-Suche. Dafür ist kein API-Schlüssel erforderlich.
 - Cloudflare Pages muss die Workers-AI-Bindung `AI` haben und nach der Konfiguration neu deployen. Workers AI weist derzeit ein kostenloses Kontingent aus; oberhalb des Kontingents gelten die Kontotarife. Details: https://developers.cloudflare.com/workers-ai/platform/pricing/

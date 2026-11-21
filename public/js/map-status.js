@@ -152,13 +152,13 @@ function assistantBubble(text,role,sources=[]){
 async function sendAssistantQuestion(event){
  event.preventDefault();const input=$("#assistantInput"),question=input.value.trim();if(!question)return;input.value="";assistantBubble(question,"user");assistantMessages.push({role:"user",content:question});assistantMessages=assistantMessages.slice(-8);
  const wait=document.createElement("div");wait.className="assistant-message assistant is-waiting";wait.textContent=t("thinking");$("#assistantMessages").append(wait);
- const spaceId=currentSpaceId();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
  try{
-  const response=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,history:assistantMessages.slice(0,-1),name:assistantConfig.name,character:assistantConfig.character,internet:assistantConfig.internet!==false,language:lang(),spaceId})});
+  const response=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",signal:controller.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({question,history:assistantMessages.slice(0,-1),name:assistantConfig.name,character:assistantConfig.character,internet:assistantConfig.internet!==false,language:lang()})});
   const data=await response.json();if(!response.ok)throw Error(data.error||"AI-Anfrage fehlgeschlagen.");
-  wait.remove();assistantBubble(data.answer||"Ich habe gerade keine Antwort.", "assistant",data.sources||[]);assistantMessages.push({role:"assistant",content:data.answer||""});assistantMessages=assistantMessages.slice(-8);
+  wait.remove();assistantBubble(data.answer||"Ich habe gerade keine Antwort.","assistant",data.sources||[]);assistantMessages.push({role:"assistant",content:data.answer||""});assistantMessages=assistantMessages.slice(-8);
   if(assistantConfig.speak&&"speechSynthesis"in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(data.answer||""))}
- }catch(error){wait.remove();assistantBubble(error.message==="AI_BINDING_MISSING"?t("assistantMissing"):error.message,"assistant")}
+ }catch(error){wait.remove();assistantBubble(error.name==="AbortError"?"Die Anfrage hat zu lange gedauert. Bitte versuche es noch einmal mit einer kürzeren Frage.":(error.message==="AI_BINDING_MISSING"?t("assistantMissing"):error.message),"assistant")}finally{clearTimeout(timeout)}
 }
 function listenAssistantQuestion(){
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech){assistantBubble("Spracheingabe wird in diesem Browser nicht unterstützt.","assistant");return}
