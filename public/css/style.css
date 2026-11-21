@@ -106,3 +106,43 @@ body::before{content:"";position:fixed;inset:-28px;z-index:-1;pointer-events:non
 .map-post-actions .map-like b{font-weight:750;color:var(--text)}
 .map-empty{background:var(--panel);border-radius:8px}
 @media(max-width:760px){.map-page-head{align-items:flex-start;flex-direction:column}.map-page-head h1{font-size:27px}.map-compose{align-self:stretch}.map-frame{height:360px;min-height:300px}}
+
+/* Persisted wallpaper controls, theme-aware maps and assistant */
+.wallpaper-extra{display:grid;gap:12px;margin-top:14px}
+.wallpaper-actions{display:flex;gap:8px;flex-wrap:wrap}
+.wallpaper-actions .button{font-size:12px;padding:9px 12px}
+.wallpaper-preview{position:relative;overflow:hidden;filter:none!important;background:none}
+.wallpaper-preview:before{content:"";position:absolute;inset:-10px;background:var(--preview-image,linear-gradient(135deg,#687386,#c7d0d6)) center/cover no-repeat;filter:blur(var(--preview-blur,0px))}
+.map-tiles-dark{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92)}
+.map-tiles-light{filter:none}
+.map-frame[data-theme="dark"] .map-fallback{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92)}
+.map-frame[data-theme="light"] .map-fallback{filter:none}
+.assistant-root{position:fixed;left:278px;bottom:20px;z-index:30;font-family:"Segoe UI",system-ui,sans-serif}
+.assistant-launcher{display:flex;align-items:center;gap:9px;border:1px solid var(--accent-border);border-radius:7px;background:var(--panel);color:var(--text);padding:10px 15px;box-shadow:0 8px 24px #0005;font-weight:750}
+.assistant-launcher:hover{border-color:var(--accent);background:var(--panel2)}
+.assistant-spark{color:var(--accent);font-size:17px}
+.assistant-panel{position:absolute;left:0;bottom:54px;width:min(360px,calc(100vw - 28px));height:min(520px,calc(100dvh - 100px));display:flex;flex-direction:column;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 55px #0008}
+.assistant-header{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.assistant-header>div{display:grid;grid-template-columns:22px 1fr;align-items:center;column-gap:6px}
+.assistant-header .assistant-spark{grid-row:span 2}
+.assistant-header strong{font-size:13px}
+.assistant-header small{grid-column:2;color:var(--muted);font-size:10px;margin-top:3px}
+.assistant-header button{border:0;background:transparent;color:var(--muted);font-size:22px}
+.assistant-messages{display:flex;flex:1;min-height:0;flex-direction:column;gap:9px;overflow:auto;padding:12px}
+.assistant-message{max-width:92%;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.assistant-message p{margin:0}
+.assistant-message.user{align-self:flex-end;background:var(--accent-soft);border-color:var(--accent-border)}
+.assistant-message.assistant{align-self:flex-start}
+.assistant-message.is-waiting{opacity:.7}
+.assistant-sources{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:8px;padding-top:7px;font-size:10px}
+.assistant-sources a{color:var(--accent)}
+.assistant-form{display:grid;gap:7px;padding:10px;border-top:1px solid var(--line)}
+.assistant-form textarea{resize:none;max-height:90px;border:1px solid var(--line);border-radius:5px;padding:9px;background:var(--bg);color:var(--text);font-size:12px}
+.assistant-form-actions{display:flex;justify-content:space-between;align-items:center}
+.assistant-form-actions>button:first-child{border:1px solid var(--line);border-radius:5px;background:var(--panel2);color:var(--text);padding:7px 10px}
+.assistant-form-actions .button{padding:7px 12px;font-size:11px}
+.assistant-footnote{padding:0 11px 9px;color:var(--muted);font-size:9px}
+.assistant-settings{grid-column:1/-1}
+.assistant-settings>.field{margin:10px 0}
+.assistant-settings-hint{line-height:1.5}
+@media(max-width:760px){.assistant-root{left:14px;bottom:14px}.assistant-panel{left:0;bottom:52px;width:min(360px,calc(100vw - 28px));height:min(520px,calc(100dvh - 86px))}.assistant-settings{grid-column:auto}}

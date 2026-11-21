@@ -1,10 +1,11 @@
 
-const CACHE = "maguspace-static-v6";
+const CACHE = "maguspace-static-v7";
 
 const ASSETS = [
   "/",
   "/css/style.css",
   "/js/app.js",
+  "/js/map-status.js",
   "/manifest.json",
   "/assets/icon.svg"
 ];

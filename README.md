@@ -73,5 +73,12 @@ maguspace/
 - Beiträge können im Feed ohne Karte oder auf OpenStreetMap-Kacheln mit Markern und Popups betrachtet und gelikt werden. Dafür ist die D1-Migration `migrations/0007_map_status.sql` erforderlich.
 - Es wird kein Schlüssel für OpenStreetMap benötigt. Die Karte lädt Leaflet und OSM-Kacheln von öffentlichen Endpunkten; beim Öffnen der Kartenansicht wird dabei die IP-Adresse an die jeweiligen Dienste übertragen. Für größere öffentliche Nutzung bitte einen Tile-Anbieter mit passenden Nutzungsbedingungen wählen.
 - Die Sprachwahl Deutsch/Englisch ist auf dem Login-Bildschirm und in den Einstellungen verfügbar und wird lokal im Browser gespeichert. Eine externe Übersetzungs-API oder ein API-Schlüssel ist nicht erforderlich.
-- Ein eigenes Foto-Wallpaper wird lokal im Browser gespeichert; Unschärfe lässt sich in den Einstellungen anpassen. Es wird nicht in D1 oder Cloudflare gespeichert.
+- Ein eigenes Foto-Wallpaper und die Unschärfe werden pro Space in D1 gespeichert und auf weiteren Geräten geladen.
 - Hochgeladene Statusbilder werden verkleinert und als Bilddaten im D1-Datensatz abgelegt. Für eine große oder öffentliche Nutzung sollte auf Cloudflare R2 umgestellt werden.
+
+
+## Foto-Wallpaper und Assistent
+- Eigene Foto-Wallpaper und Unschärfe werden pro Space in D1 gespeichert. Dafür ist die Migration `migrations/0008_space_wallpapers.sql` erforderlich. Auf einer bestehenden Datenbank nach den bisherigen Migrationen ausführen: `npx wrangler d1 execute maguspace-db --remote --file=./migrations/0008_space_wallpapers.sql`.
+- Der Assistent läuft über das Workers AI Binding `AI` (Modell `@cf/google/gemma-4-26b-a4b-it`). Die Chat-Einstellungen für Name, Charakter, Online-Recherche und Sprache werden in der Space-Konfiguration gespeichert.
+- Die optionale Online-Recherche verwendet die Wikimedia-Suche. Dafür ist kein API-Schlüssel erforderlich.
+- Cloudflare Pages muss die Workers-AI-Bindung `AI` haben und nach der Konfiguration neu deployen. Workers AI weist derzeit ein kostenloses Kontingent aus; oberhalb des Kontingents gelten die Kontotarife. Details: https://developers.cloudflare.com/workers-ai/platform/pricing/
