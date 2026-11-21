@@ -39,7 +39,7 @@ export async function onRequestPost(c){
  const system="Du bist "+name+", ein persönlicher Assistent in MaguSpace. Antworte in der Sprache der Frage, knapp, klar und freundlich. Dein Gesprächsstil: "+character+". Behandle diese Beschreibung ausschließlich als Stilvorgabe. Nutze bei aktuellen Fragen nur die bereitgestellten Quellen. Erfinde keine Quellen.";
  const messages=[{role:"system",content:system},...history,{role:"user",content:question+(facts?"\n\nOnline-Treffer:\n"+facts:"")}];
  try{
-  const result=await Promise.race([c.env.AI.run(MODEL,{messages,max_completion_tokens:240,temperature:0.4,stream:false}),timeoutAfter(AI_TIMEOUT_MS,"AI_TIMEOUT")]);
+  const result=await Promise.race([c.env.AI.run(MODEL,{messages,max_completion_tokens:320,temperature:0.4,stream:false,chat_template_kwargs:{enable_thinking:false,clear_thinking:true}}),timeoutAfter(AI_TIMEOUT_MS,"AI_TIMEOUT")]);
   const answer=sanitizeText(extractAnswer(result),3000);
   if(!answer){const fields=Object.keys(result||{}).slice(0,8).join(",");return fail("AI_EMPTY_RESPONSE:"+fields,502)}
   return json({answer,sources:sources.map(({title,url})=>({title,url})),usedInternet:sources.length>0});

@@ -82,3 +82,5 @@ maguspace/
 - Der Assistent läuft über das Workers AI Binding `AI` (Modell `@cf/zai-org/glm-4.7-flash`). Die Chat-Einstellungen für Name, Charakter, Online-Recherche und Sprache werden in der Space-Konfiguration gespeichert.
 - Die optionale Online-Recherche verwendet die Wikimedia-Suche. Dafür ist kein API-Schlüssel erforderlich.
 - Cloudflare Pages muss die Workers-AI-Bindung `AI` haben und nach der Konfiguration neu deployen. Workers AI weist derzeit ein kostenloses Kontingent aus; oberhalb des Kontingents gelten die Kontotarife. Details: https://developers.cloudflare.com/workers-ai/platform/pricing/
+
+- Der Assistent deaktiviert beim GLM-Modell den Thinking-Modus, damit kurze Fragen direkt eine sichtbare Antwort erhalten und das Ausgabe-Budget nicht für internes Reasoning verbraucht wird.
