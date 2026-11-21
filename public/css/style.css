@@ -63,3 +63,9 @@
 /* Sidebar space management and full-moon mark */
 @media(max-height:760px) and (min-width:761px){.sidebar{padding-top:16px;padding-bottom:12px}.brand-link{margin-bottom:20px}.family-switch{padding-bottom:14px}.profile-switch{padding-top:12px;padding-bottom:14px}.sidebar-bottom{gap:1px}.nav-item{padding-top:8px;padding-bottom:8px}.sidebar-foot{margin-top:9px;padding-top:10px}}
 @media(max-width:760px){.space-list{flex:0 1 auto;max-height:28vh;min-height:0}.sidebar-bottom{margin-top:auto}}
+
+/* User wallpaper layer and Windows 10 inspired squared controls */
+:root{--radius:8px}
+body{position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:-28px;z-index:-1;pointer-events:none;background-image:linear-gradient(#10131b66,#10131b66),var(--user-wallpaper,none);background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(var(--user-wallpaper-blur,0px));}
+.auth-card,.settings-panel,.widget,.family-post,.relax-card,.list-card,.modal,.button,.stack input,.field input,.field textarea,.field select,.nav-item,.space-item{border-radius:6px}

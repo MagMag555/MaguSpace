@@ -66,3 +66,12 @@ maguspace/
 - D1 nicht öffentlich zugänglich machen.
 - Admin-Zugriff nur an vertrauenswürdige Personen vergeben.
 - Vor produktiver Nutzung sind zusätzliche Rate-Limits, strengere Origin-/CSRF-Prüfungen, Backups und Passwort-Reset empfehlenswert.
+
+
+## Map-Status, Sprache und Wallpaper
+- Familienmitglieder können Status-Beiträge mit Text und einem optionalen Bild teilen. Ort und Standortkoordinaten sind freiwillig; Standort wird erst nach ausdrücklicher Browser-Freigabe übernommen.
+- Beiträge können im Feed ohne Karte oder auf OpenStreetMap-Kacheln mit Markern und Popups betrachtet und gelikt werden. Dafür ist die D1-Migration `migrations/0007_map_status.sql` erforderlich.
+- Es wird kein Schlüssel für OpenStreetMap benötigt. Die Karte lädt Leaflet und OSM-Kacheln von öffentlichen Endpunkten; beim Öffnen der Kartenansicht wird dabei die IP-Adresse an die jeweiligen Dienste übertragen. Für größere öffentliche Nutzung bitte einen Tile-Anbieter mit passenden Nutzungsbedingungen wählen.
+- Die Sprachwahl Deutsch/Englisch ist auf dem Login-Bildschirm und in den Einstellungen verfügbar und wird lokal im Browser gespeichert. Eine externe Übersetzungs-API oder ein API-Schlüssel ist nicht erforderlich.
+- Ein eigenes Foto-Wallpaper wird lokal im Browser gespeichert; Unschärfe lässt sich in den Einstellungen anpassen. Es wird nicht in D1 oder Cloudflare gespeichert.
+- Hochgeladene Statusbilder werden verkleinert und als Bilddaten im D1-Datensatz abgelegt. Für eine große oder öffentliche Nutzung sollte auf Cloudflare R2 umgestellt werden.

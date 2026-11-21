@@ -23,6 +23,7 @@
     <section class="auth-card">
       <div class="brand-line"><div class="brand-mark small">M</div><strong>MaguSpace</strong></div>
       <div id="loginPanel">
+        <label class="language-control">Sprache / Language<select id="authLanguage" aria-label="Sprache"><option value="de">Deutsch</option><option value="en">English</option></select></label>
         <p class="eyebrow">WELCOME BACK</p>
         <h2>Willkommen zurück.</h2>
         <p class="muted">Melde dich mit deinem Profil an.</p>
@@ -70,6 +71,7 @@
         <button class="nav-item" data-page="phonebook"><span>☎</span> Telefonbuch</button>
         <button class="nav-item" data-page="relax"><span>●</span> Relax-Hub</button>
         <button class="nav-item" data-page="users" id="usersNav" hidden><span>♙</span> Benutzer</button>
+        <button class="nav-item" data-page="map"><span>⌖</span> Map-Status</button>
         <button class="nav-item" data-page="settings"><span>⚙</span> Einstellungen</button>
         <div class="sidebar-foot">MAGUSPACE <span>Build v1.1</span></div>
       </div>
@@ -91,6 +93,7 @@
   </div>
   <dialog id="modal" class="modal"><form method="dialog" class="modal-card" id="modalForm"><button class="modal-close" type="button" aria-label="Schließen" id="modalClose">×</button><div id="modalContent"></div></form></dialog>
   <script src="/js/app.js" defer></script>
+  <script src="/js/map-status.js" defer></script>
   <script>
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(()=>{}));
   </script>
