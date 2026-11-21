@@ -1,4 +1,4 @@
-import {json,fail,requireUser} from "../../../_lib.js";
+import {json,fail,requireUser} from "../../_lib.js";
 export async function onRequestPost(c){
  const u=await requireUser(c);if(!u)return fail("Nicht angemeldet.",401);
  let b;try{b=await c.request.json()}catch{return fail("Ungültige Anfrage")}
