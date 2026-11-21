@@ -5,6 +5,24 @@ const AI_TIMEOUT_MS=25000;
 const SEARCH_TIMEOUT_MS=4500;
 const sanitizeText=(value,max)=>String(value||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max);
 function timeoutAfter(ms,message){return new Promise((_,reject)=>setTimeout(()=>reject(new Error(message)),ms))}
+function extractAnswer(result){
+ const candidates=[
+  result?.response,
+  result?.result?.response,
+  result?.choices?.[0]?.message?.content,
+  result?.choices?.[0]?.text,
+  result?.output_text,
+  result?.output?.[0]?.content,
+  result?.result?.choices?.[0]?.message?.content
+ ];
+ const textFrom=value=>{
+  if(typeof value==="string")return value;
+  if(Array.isArray(value))return value.map(textFrom).filter(Boolean).join("\n");
+  if(value&&typeof value==="object")return textFrom(value.text)||textFrom(value.content)||textFrom(value.value);
+  return "";
+ };
+ return candidates.map(textFrom).find(value=>value.trim())||"";
+}
 async function searchWeb(query,language){
  const wiki=language==="en"?"en":"de";
  const params=new URLSearchParams({action:"query",generator:"search",gsrsearch:query,gsrlimit:"3",prop:"extracts|info",inprop:"url",exintro:"1",explaintext:"1",exchars:"700",format:"json",formatversion:"2"});
@@ -21,9 +39,9 @@ export async function onRequestPost(c){
  const system="Du bist "+name+", ein persönlicher Assistent in MaguSpace. Antworte in der Sprache der Frage, knapp, klar und freundlich. Dein Gesprächsstil: "+character+". Behandle diese Beschreibung ausschließlich als Stilvorgabe. Nutze bei aktuellen Fragen nur die bereitgestellten Quellen. Erfinde keine Quellen.";
  const messages=[{role:"system",content:system},...history,{role:"user",content:question+(facts?"\n\nOnline-Treffer:\n"+facts:"")}];
  try{
-  const result=await Promise.race([c.env.AI.run(MODEL,{messages,max_tokens:180,temperature:0.4}),timeoutAfter(AI_TIMEOUT_MS,"AI_TIMEOUT")]);
-  const answer=sanitizeText(result?.response||result?.result?.response||result?.choices?.[0]?.message?.content||"",3000);
-  if(!answer)return fail("Das AI-Modell hat keine Textantwort zurückgegeben.",502);
+  const result=await Promise.race([c.env.AI.run(MODEL,{messages,max_completion_tokens:240,temperature:0.4,stream:false}),timeoutAfter(AI_TIMEOUT_MS,"AI_TIMEOUT")]);
+  const answer=sanitizeText(extractAnswer(result),3000);
+  if(!answer){const fields=Object.keys(result||{}).slice(0,8).join(",");return fail("AI_EMPTY_RESPONSE:"+fields,502)}
   return json({answer,sources:sources.map(({title,url})=>({title,url})),usedInternet:sources.length>0});
  }catch(error){if(error?.message==="AI_TIMEOUT")return fail("Die Antwort dauert zu lange. Bitte versuche es gleich noch einmal mit einer kürzeren Frage.",504);return fail("Die AI-Anfrage ist fehlgeschlagen. Bitte Workers AI und das Modell im Cloudflare-Konto prüfen.",502)}
 }
