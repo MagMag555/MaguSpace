@@ -103,6 +103,7 @@ function hexToRgba(hex,a){const h=String(hex).replace("#","");if(!/^[0-9a-f]{6}$
 function renderPage(){
  const titles={dashboard:"Dashboard",vault:"WebVault",notes:"Notes",users:"Benutzer",settings:"Einstellungen",board:"Familien-Pinnwand",tasks:"Aufgaben",phonebook:"Telefonbuch",relax:"Relax-Hub"};
  $("#pageTitle").textContent=titles[state.page]||"Dashboard";
+ document.querySelectorAll(".page-tabs [data-page]").forEach(button=>button.classList.toggle("active",button.dataset.page===state.page));
  if(state.page==="dashboard")renderDashboard();else if(state.page==="vault")renderVault();else if(state.page==="notes")renderNotes();else if(state.page==="users")renderUsers();else if(state.page==="board")renderFamilyBoard();else if(state.page==="tasks")renderFamilyTasks();else if(state.page==="phonebook")renderPhonebook();else if(state.page==="relax")renderRelaxHub();else renderSettings();
 }
 function renderDashboard(){

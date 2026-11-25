@@ -61,6 +61,14 @@ maguspace/
 └── wrangler.toml
 ```
 
+## MaguSpace Extensions
+Die drei eigenständigen Werkzeuge sind nach Anmeldung über die horizontal scrollbare Navigation erreichbar:
+- **API Lab** (`/tools/api-lab/`): HTTP-Methoden, frei konfigurierbare Header und Request-Bodies, Status/Timing sowie formatierte JSON-Antworten. Requests laufen direkt im Browser; externe Server müssen passende CORS-Header senden. Zugangsdaten werden nicht in MaguSpace gespeichert.
+- **ColorLab** (`/tools/colorlab/`): HEX/RGB/HSL-Konvertierung, Farbvorschau, WCAG-Kontrastprüfung und lokale Farbpalette. Paletten werden ausschließlich im Browser-Local-Storage gespeichert.
+- **Audio Studio** (`/tools/audio/`): lokale Audio-Dateien auswählen, Vorschau abspielen, den ersten Track zuschneiden, Lautstärke anpassen und mehrere Tracks nacheinander zu einer WAV-Datei verbinden. Die Verarbeitung findet lokal über Web Audio statt; es werden keine Audiodateien hochgeladen. Die unterstützten Eingabeformate hängen vom Browser ab.
+
+Die Extensions verwenden die bestehende MaguSpace-Session zur Zugriffskontrolle und benötigen keine zusätzlichen D1-Tabellen oder Secrets.
+
 ## Sicherheitshinweise
 - `MAGUSPACE_SETUP_KEY` niemals in Git committen.
 - D1 nicht öffentlich zugänglich machen.

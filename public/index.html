@@ -64,16 +64,7 @@
       <div class="space-heading"><span class="tiny-label">DEINE SPACES</span><button class="icon-button" id="addSpaceBtn" title="Space erstellen">＋</button></div>
       <nav id="spaceList" class="space-list"></nav>
       <div class="sidebar-bottom">
-        <button class="nav-item" data-page="vault"><span>◈</span> WebVault</button>
-        <button class="nav-item" data-page="notes"><span>▤</span> Notes</button>
-        <button class="nav-item" data-page="board"><span>▤</span> Familien-Pinnwand</button>
-        <button class="nav-item" data-page="tasks"><span>✓</span> Aufgaben</button>
-        <button class="nav-item" data-page="phonebook"><span>☎</span> Telefonbuch</button>
-        <button class="nav-item" data-page="relax"><span>●</span> Relax-Hub</button>
-        <button class="nav-item" data-page="users" id="usersNav" hidden><span>♙</span> Benutzer</button>
-        <button class="nav-item" data-page="map"><span>⌖</span> Map-Status</button>
-        <button class="nav-item" data-page="settings"><span>⚙</span> Einstellungen</button>
-        <div class="sidebar-foot">MAGUSPACE <span>Build v1.1</span></div>
+        <div class="sidebar-foot">MAGUSPACE <span>Build v1.2</span></div>
       </div>
     </aside>
     <main class="main-area">
@@ -82,6 +73,21 @@
         <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="pageTitle">Dashboard</strong></div>
         <div class="top-actions"><span class="online-dot"></span><span class="top-status">Alles synchronisiert</span><button class="avatar mini" id="topAvatar">M</button></div>
       </header>
+      <nav class="page-tabs" aria-label="Workspace-Bereiche">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+        <button class="nav-item" data-page="vault"><span>◈</span> WebVault</button>
+        <button class="nav-item" data-page="notes"><span>▤</span> Notes</button>
+        <button class="nav-item" data-page="board"><span>▤</span> Pinnwand</button>
+        <button class="nav-item" data-page="tasks"><span>✓</span> Aufgaben</button>
+        <button class="nav-item" data-page="phonebook"><span>☎</span> Telefonbuch</button>
+        <button class="nav-item" data-page="relax"><span>●</span> Relax-Hub</button>
+        <button class="nav-item" data-page="map"><span>⌖</span> Map-Status</button>
+        <button class="nav-item" data-page="users" id="usersNav" hidden><span>♙</span> Benutzer</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span> Einstellungen</button>
+        <a class="nav-item extension-tab" href="/tools/api-lab/"><span>⌁</span> API Lab</a>
+        <a class="nav-item extension-tab" href="/tools/colorlab/"><span>◈</span> ColorLab</a>
+        <a class="nav-item extension-tab" href="/tools/audio/"><span>♫</span> Audio</a>
+      </nav>
       <section class="content" id="content">
         <div class="welcome-row">
           <div><p class="eyebrow" id="welcomeDate">DEIN WORKSPACE</p><h1 id="welcomeTitle">Guten Tag.</h1><p class="muted">Was möchtest du heute erledigen?</p></div>
