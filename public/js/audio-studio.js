@@ -30,6 +30,7 @@
       if(!audioContext)audioContext=new AudioCtx();
       const decoded=[];
       for(const file of selectedFiles){const data=await file.arrayBuffer();decoded.push(await audioContext.decodeAudioData(data));}
+      if(decoded.reduce((sum,buffer)=>sum+buffer.duration,0)>1200)throw new Error("Bitte insgesamt höchstens 20 Minuten Audio gleichzeitig bearbeiten, damit der Browser stabil bleibt.");
       files=selectedFiles;buffers=decoded;selected=0;selectTrack(0);
       setStatus(files.length+" Datei(en) bereit. Die Dateien verlassen dein Gerät nicht.");
     }catch(error){files=[];buffers=[];updateTracks();setStatus("Datei konnte nicht gelesen werden: "+error.message);}
