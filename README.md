@@ -1,49 +1,59 @@
 # MaguSpace
 
-Responsiver Familien-Web-Hub mit Vanilla HTML/CSS/JS, Cloudflare Pages Functions und D1.
+A responsive family web hub built with vanilla HTML, CSS, and JavaScript, Cloudflare Pages Functions, and D1.
 
 ## Features
-- Erstinstallation mit Setup-Schlüssel und erstem Admin-Profil
-- Login/Logout mit gehashten Passwörtern und serverseitigen Sessions
-- Persönliche und gemeinsame Spaces
-- Pro-Space Theme, Akzentfarbe und Widget-Auswahl
-- Widgets per Drag-and-drop sortieren (Reihenfolge wird pro Space gespeichert)
-- Themes: Midnight (Dark), Cloud (Light), Ocean und Forest
-- Akzentfarbe färbt Buttons, Widget-Icons, Hervorhebungen, Fokusrahmen und weitere UI-Elemente
-- Wetter-Widget ohne API-Key über Open-Meteo
-- Awake-Log mit täglichem Check-in, nur im Main Space
-- WebVault und private Notes
-- Responsive Layout und PWA-Grundlage
 
-## Cloudflare Pages Setup
-1. D1-Datenbank `maguspace-db` erstellen.
-2. `wrangler.toml` prüfen und die Datenbank-ID einsetzen.
-3. Cloudflare Pages D1 Binding mit Variablenname `DB` konfigurieren.
-4. Secret `MAGUSPACE_SETUP_KEY` setzen.
-5. Build output directory: `public`; Build command leer lassen. `functions/` muss im Projekt-Root bleiben.
+- First-time setup with a setup key and initial administrator profile
+- Login and logout with hashed passwords and server-side sessions
+- Personal and shared spaces
+- Theme, accent color, and widget selection for each space
+- Drag-and-drop widget ordering, saved separately for every space
+- Midnight, Cloud, Ocean, and Forest themes
+- Accent colors for buttons, widget icons, highlights, focus states, and other interface elements
+- Weather widget powered by Open-Meteo, with no API key required
+- Awake log with daily check-ins, available only in the Main Space
+- WebVault and private notes
+- Responsive layout and PWA foundation
 
-## Datenbank
-Für eine frische Installation:
+## Cloudflare Pages setup
+
+1. Create a D1 database named `maguspace-db`.
+2. Check `wrangler.toml` and add the database ID.
+3. Configure the Cloudflare Pages D1 binding with the variable name `DB`.
+4. Set the `MAGUSPACE_SETUP_KEY` secret.
+5. Set the build output directory to `public`. Leave the build command empty. Keep `functions/` in the project root.
+
+## Database
+
+For a fresh installation:
+
 ```bash
 npx wrangler d1 execute maguspace-db --remote --file=./schema.sql
 ```
 
-Für eine bestehende Installation mit bereits angelegten Tabellen:
+For an existing installation with tables already created:
+
 ```bash
 npx wrangler d1 execute maguspace-db --remote --file=./migrations/0002_awake_logs.sql
 ```
-Alternativ SQL aus `migrations/0002_awake_logs.sql` in der D1 Console ausführen. Diese Migration fügt nur die Tabelle und den Index für Awake-Log hinzu und verändert keine bestehenden Einträge.
 
-## Ersteinrichtung
-Seite öffnen → „Erste Einrichtung öffnen“ → Familienname, Anzeigename, Benutzername, Passwort und Cloudflare-Setup-Schlüssel eingeben. Setup ist danach gesperrt.
+Alternatively, run the SQL in `migrations/0002_awake_logs.sql` from the D1 console. This migration only adds the table and index used by the Awake log; it does not change existing entries.
 
-## Wetter
-Das Wetter-Widget nutzt Open-Meteo-Geocoding und Forecast. Du kannst eine Stadt im Widget oder in den Einstellungen angeben; es wird kein Standort automatisch abgefragt und kein API-Key benötigt.
+## First-time setup
 
-## Awake-Log
-Das Awake-Log wird ausschließlich für den Main Space angeboten. Die API prüft zusätzlich serverseitig, ob die Anfrage wirklich den Main Space des angemeldeten Nutzers betrifft. Pro Tag wird ein Eintrag gespeichert bzw. aktualisiert.
+Open the site, choose **Open first-time setup**, and enter the family name, display name, username, password, and Cloudflare setup key. Setup is then locked.
 
-## Projektstruktur
+## Weather
+
+The weather widget uses Open-Meteo geocoding and forecast endpoints. Enter a city in the widget or in settings. It does not request the device location automatically and does not require an API key.
+
+## Awake log
+
+The Awake log is available only in the Main Space. The API also verifies server-side that a request belongs to the authenticated user's Main Space. One entry is stored per day and can be updated later.
+
+## Project structure
+
 ```text
 maguspace/
 ├── public/
@@ -61,34 +71,41 @@ maguspace/
 └── wrangler.toml
 ```
 
-## MaguSpace Extensions
-Die drei eigenständigen Werkzeuge sind nach Anmeldung über die horizontal scrollbare Navigation erreichbar:
-- **API Lab** (`/tools/api-lab/`): HTTP-Methoden, frei konfigurierbare Header und Request-Bodies, Status/Timing sowie formatierte JSON-Antworten. Requests laufen direkt im Browser; externe Server müssen passende CORS-Header senden. Zugangsdaten werden nicht in MaguSpace gespeichert.
-- **ColorLab** (`/tools/colorlab/`): HEX/RGB/HSL-Konvertierung, Farbvorschau, WCAG-Kontrastprüfung und lokale Farbpalette. Paletten werden ausschließlich im Browser-Local-Storage gespeichert.
-- **Audio Studio** (`/tools/audio/`): lokale Audio-Dateien auswählen, Vorschau abspielen, den ersten Track zuschneiden, Lautstärke anpassen und mehrere Tracks nacheinander zu einer WAV-Datei verbinden. Die Verarbeitung findet lokal über Web Audio statt; es werden keine Audiodateien hochgeladen. Die unterstützten Eingabeformate hängen vom Browser ab.
+## MaguSpace extensions
 
-Die Extensions verwenden die bestehende MaguSpace-Session zur Zugriffskontrolle und benötigen keine zusätzlichen D1-Tabellen oder Secrets.
+The three standalone tools are available from the horizontally scrolling navigation after sign-in:
 
-## Sicherheitshinweise
-- `MAGUSPACE_SETUP_KEY` niemals in Git committen.
-- D1 nicht öffentlich zugänglich machen.
-- Admin-Zugriff nur an vertrauenswürdige Personen vergeben.
-- Vor produktiver Nutzung sind zusätzliche Rate-Limits, strengere Origin-/CSRF-Prüfungen, Backups und Passwort-Reset empfehlenswert.
+- **API Lab** (`/tools/api-lab/`): choose HTTP methods, configure headers and request bodies, inspect status and timing, and format JSON responses. Requests run directly in the browser. External servers must send appropriate CORS headers. Credentials are not saved in MaguSpace.
+- **ColorLab** (`/tools/colorlab/`): convert HEX, RGB, and HSL values, preview colors, run a WCAG contrast check, and maintain a local palette. Palettes are stored only in browser local storage.
+- **Audio Studio** (`/tools/audio/`): select local audio files, preview tracks, trim the first track, adjust volume, and combine multiple tracks into one WAV file. Processing happens locally through Web Audio. No audio files are uploaded. Supported input formats depend on the browser.
 
+The extensions use the existing MaguSpace session for access control and do not need additional D1 tables or secrets.
 
-## Map-Status, Sprache und Wallpaper
-- Familienmitglieder können Status-Beiträge mit Text und einem optionalen Bild teilen. Ort und Standortkoordinaten sind freiwillig; Standort wird erst nach ausdrücklicher Browser-Freigabe übernommen.
-- Beiträge können im Feed ohne Karte oder auf OpenStreetMap-Kacheln mit Markern und Popups betrachtet und gelikt werden. Dafür ist die D1-Migration `migrations/0007_map_status.sql` erforderlich.
-- Es wird kein Schlüssel für OpenStreetMap benötigt. Die Karte lädt Leaflet und OSM-Kacheln von öffentlichen Endpunkten; beim Öffnen der Kartenansicht wird dabei die IP-Adresse an die jeweiligen Dienste übertragen. Für größere öffentliche Nutzung bitte einen Tile-Anbieter mit passenden Nutzungsbedingungen wählen.
-- Die Sprachwahl Deutsch/Englisch ist auf dem Login-Bildschirm und in den Einstellungen verfügbar und wird lokal im Browser gespeichert. Eine externe Übersetzungs-API oder ein API-Schlüssel ist nicht erforderlich.
-- Ein eigenes Foto-Wallpaper und die Unschärfe werden pro Space in D1 gespeichert und auf weiteren Geräten geladen.
-- Hochgeladene Statusbilder werden verkleinert und als Bilddaten im D1-Datensatz abgelegt. Für eine große oder öffentliche Nutzung sollte auf Cloudflare R2 umgestellt werden.
+## Map status, language, and wallpaper
 
+- Family members can share status posts with text and an optional image. Location and coordinates are voluntary and are shared only after explicit browser permission.
+- Posts can be viewed in the feed without a map or on OpenStreetMap tiles with markers and popups. The D1 migration `migrations/0007_map_status.sql` is required.
+- OpenStreetMap does not require a key. The map loads Leaflet and map tiles from public endpoints, so the visitor's IP address is shared with the relevant services when the map is opened. Choose a tile provider with suitable terms for larger or public deployments.
+- English and German are available on the sign-in screen and in settings, and the selection is saved locally in the browser. No external translation API or API key is required.
+- A custom photo wallpaper and blur setting are saved per space in D1 and loaded on other devices.
+- Uploaded status images are resized and stored as image data in D1. For large or public deployments, move image storage to Cloudflare R2.
 
-## Foto-Wallpaper und Assistent
-- Eigene Foto-Wallpaper und Unschärfe werden pro Space in D1 gespeichert. Dafür ist die Migration `migrations/0008_space_wallpapers.sql` erforderlich. Auf einer bestehenden Datenbank nach den bisherigen Migrationen ausführen: `npx wrangler d1 execute maguspace-db --remote --file=./migrations/0008_space_wallpapers.sql`.
-- Der Assistent läuft über das Workers AI Binding `AI` (Modell `@cf/zai-org/glm-4.7-flash`). Die Chat-Einstellungen für Name, Charakter, Online-Recherche und Sprache werden in der Space-Konfiguration gespeichert.
-- Die optionale Online-Recherche verwendet die Wikimedia-Suche. Dafür ist kein API-Schlüssel erforderlich.
-- Cloudflare Pages muss die Workers-AI-Bindung `AI` haben und nach der Konfiguration neu deployen. Workers AI weist derzeit ein kostenloses Kontingent aus; oberhalb des Kontingents gelten die Kontotarife. Details: https://developers.cloudflare.com/workers-ai/platform/pricing/
+## Photo wallpaper and assistant
 
-- Der Assistent deaktiviert beim GLM-Modell den Thinking-Modus, damit kurze Fragen direkt eine sichtbare Antwort erhalten und das Ausgabe-Budget nicht für internes Reasoning verbraucht wird.
+- Custom photo wallpapers and blur settings are saved per space in D1. The `migrations/0008_space_wallpapers.sql` migration is required. Apply it to an existing database after earlier migrations:
+
+```bash
+npx wrangler d1 execute maguspace-db --remote --file=./migrations/0008_space_wallpapers.sql
+```
+
+- The assistant uses the Workers AI binding `AI` with the `@cf/zai-org/glm-4.7-flash` model. Chat settings for name, personality, online search, and language are saved in the space configuration.
+- Optional online search uses Wikimedia search and does not require an API key.
+- Cloudflare Pages must have the Workers AI binding `AI`, and the project must be redeployed after adding it. Workers AI currently includes a free allowance. Usage beyond that allowance is billed according to the account plan. See https://developers.cloudflare.com/workers-ai/platform/pricing/.
+- The assistant disables the GLM model's thinking mode so short questions receive a visible answer directly and output budget is not consumed by internal reasoning.
+
+## Security notes
+
+- Never commit `MAGUSPACE_SETUP_KEY` to Git.
+- Do not expose D1 publicly.
+- Grant administrator access only to trusted people.
+- For production use, add rate limits, stricter origin and CSRF checks, backups, and a password-reset flow.
