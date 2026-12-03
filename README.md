@@ -103,9 +103,7 @@ npx wrangler d1 execute maguspace-db --remote --file=./migrations/0008_space_wal
 - Cloudflare Pages must have the Workers AI binding `AI`, and the project must be redeployed after adding it. Workers AI currently includes a free allowance. Usage beyond that allowance is billed according to the account plan. See https://developers.cloudflare.com/workers-ai/platform/pricing/.
 - The assistant disables the GLM model's thinking mode so short questions receive a visible answer directly and output budget is not consumed by internal reasoning.
 
-## Security notes
+## Customizability
 
-- Never commit `MAGUSPACE_SETUP_KEY` to Git.
-- Do not expose D1 publicly.
-- Grant administrator access only to trusted people.
-- For production use, add rate limits, stricter origin and CSRF checks, backups, and a password-reset flow.
+- You can easily add new APIs or Widgets to your own Maguspace copy
+- If you want to have your code in the source-code you can fork the repository or clone it locally and create a pull request from your fork to our 'main' branch and we will see if we merge it to our main branch (if so, you will be notified)
