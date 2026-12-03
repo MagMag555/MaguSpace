@@ -1,0 +1,209 @@
+/* Shared interface styles for the main workspace and its controls. */
+:root {
+  --control-radius: 8px;
+  --control-focus: 0 0 0 3px var(--accent-soft, #8b9cff29);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease,
+    box-shadow 160ms ease, transform 160ms ease;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--control-focus);
+}
+
+a {
+  color: var(--accent, #8b9cff);
+}
+
+a:hover {
+  color: var(--text, #f1f4fb);
+}
+
+.topbar {
+  z-index: 3;
+  background: var(--panel, #141925);
+}
+
+.top-actions,
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.top-actions {
+  flex: 0 0 auto;
+}
+
+.breadcrumb {
+  min-width: 0;
+}
+
+.button,
+.text-button,
+.icon-button,
+.sidebar-link,
+.workspace-tab {
+  border: 1px solid var(--line, #252d3d);
+  border-radius: var(--control-radius);
+  font: inherit;
+  text-decoration: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 9px 14px;
+  background: var(--panel2, #191f2d);
+  color: var(--text, #f1f4fb);
+}
+
+.button:hover,
+.icon-button:hover,
+.sidebar-link:hover,
+.workspace-tab:hover {
+  border-color: var(--accent, #8b9cff);
+  background-color: var(--accent-soft, #8b9cff29);
+  color: var(--text, #f1f4fb);
+}
+
+.button:active,
+.icon-button:active,
+.workspace-tab:active {
+  transform: translateY(1px);
+}
+
+.button.primary {
+  border-color: var(--accent, #8b9cff);
+  background: var(--accent, #8b9cff);
+  color: #111827;
+  font-weight: 700;
+}
+
+.button.primary:hover {
+  filter: brightness(1.08);
+  color: #111827;
+}
+
+.button.soft {
+  background: var(--accent-soft, #8b9cff29);
+  border-color: var(--accent-border, #8b9cff61);
+  color: var(--text, #f1f4fb);
+}
+
+.text-button {
+  padding: 8px 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent, #8b9cff);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px;
+  background: var(--panel2, #191f2d);
+  color: var(--text, #f1f4fb);
+}
+
+.workspace-nav {
+  position: sticky;
+  top: 72px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 10px clamp(16px, 3vw, 42px);
+  border-bottom: 1px solid var(--line, #252d3d);
+  background: var(--panel, #141925);
+  scrollbar-width: thin;
+}
+
+.workspace-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 11px;
+  background: transparent;
+  color: var(--muted, #929bad);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.workspace-tab.active {
+  border-color: var(--accent-border, #8b9cff61);
+  background: var(--accent-soft, #8b9cff29);
+  color: var(--text, #f1f4fb);
+}
+
+.workspace-tab.tool-tab {
+  border-color: var(--accent-border, #8b9cff61);
+  color: var(--accent, #8b9cff);
+}
+
+.workspace-tab.tool-tab:hover {
+  background: var(--accent-soft, #8b9cff29);
+}
+
+.nav-divider {
+  align-self: stretch;
+  flex: 0 0 1px;
+  margin: 4px 3px;
+  background: var(--line, #252d3d);
+}
+
+@media (max-width: 760px) {
+  .workspace-nav {
+    top: 62px;
+    padding: 8px 12px;
+  }
+
+  .breadcrumb {
+    gap: 7px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
