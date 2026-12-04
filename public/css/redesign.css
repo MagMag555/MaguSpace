@@ -298,3 +298,67 @@ a:hover {
   .language-row { margin-bottom: 20px; }
   .sidebar-head { margin-bottom: 25px; }
 }
+
+
+/* Keep mobile navigation controls out of the desktop sidebar layout. */
+.mobile-menu,
+.sidebar-close {
+  display: none;
+}
+
+.profile-switch {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 12px 0 17px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.profile-switch:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.profile-switch:focus-visible {
+  outline: none;
+  box-shadow: var(--control-focus);
+}
+.profile-switch .profile-meta { flex: 1; }
+.profile-switch .profile-arrow { color: var(--muted); font-size: 19px; line-height: 1; }
+
+.sidebar-bottom {
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.sidebar-link {
+  min-height: 40px;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.sidebar-link > span:first-child {
+  width: 20px;
+  flex: 0 0 20px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--accent);
+}
+.sidebar-link > span:last-child { min-width: 0; }
+
+@media (max-width: 760px) {
+  .mobile-menu { display: inline-grid; }
+  .sidebar-close { display: inline-grid; }
+  .sidebar.open ~ .main-area .mobile-menu { display: none; }
+  .sidebar-bottom { padding-top: 12px; }
+}
