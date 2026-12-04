@@ -181,6 +181,7 @@ async function loadWeather(city){
  }catch(e){if(val)val.textContent="Wetter nicht verfügbar";if(sub)sub.textContent=e.message}
 }
 function weatherLabel(code){const en=document.documentElement.lang!=="de";if(code===0)return en?"Clear":"Klar";if([1,2,3].includes(code))return en?"Cloudy":"Bewölkt";if([45,48].includes(code))return en?"Fog":"Nebel";if([51,53,55,61,63,65,80,81,82].includes(code))return en?"Rain":"Regen";if([71,73,75,85,86].includes(code))return en?"Snow":"Schnee";if([95,96,99].includes(code))return en?"Thunderstorm":"Gewitter";return en?"Weather":"Wetter"}
+window.addEventListener("maguspace:languagechange",()=>{const cfg=parseConfig(active());if(cfg.widgets?.includes("weather"))loadWeather(cfg.weatherCity||"")});
 async function loadTodayAwake(){
  try{
   const today=new Intl.DateTimeFormat("en-CA").format(new Date());
