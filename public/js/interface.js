@@ -36,8 +36,8 @@
     "Dein Status: Noch offen": "Your status: not set yet", "Wach": "Awake", "Schläft": "Asleep",
     "Offline": "Offline", "Online": "Online", "Eingeschränkt": "Limited connection", "Ort festlegen": "Set a location",
     "Wetter nicht verfügbar": "Weather unavailable",
-    "YOUR HOUSEHOLD": "YOUR HOUSEHOLD", "A PLACE TO KEEP THINGS TOGETHER": "A PLACE TO KEEP THINGS TOGETHER",
-    "WELCOME BACK": "WELCOME BACK", "FIRST-TIME SETUP": "FIRST-TIME SETUP",
+    "DEIN HAUSHALT": "YOUR HOUSEHOLD", "EIN ORT, AN DEM ALLES ZUSAMMENKOMMT": "A PLACE TO KEEP THINGS TOGETHER",
+    "WILLKOMMEN ZURÜCK": "WELCOME BACK", "ERSTEINRICHTUNG": "FIRST-TIME SETUP",
     "Dein Space. Deine Regeln. Dein Überblick.": "Your space. Your pace. Your overview.",
     "Hallo,": "Hello,", "Space anpassen": "Customize space", "Space erstellen": "Create a space",
     "Noch kein Space vorhanden": "No space yet", "Erstelle deinen ersten Space.": "Create your first space.",
@@ -49,7 +49,7 @@
     "Dein Status: Schläft": "Your status: Asleep", "Setze deinen Status mit einem Check-in.": "Set your status with a check-in.",
     "Nicht verfügbar": "Unavailable", "Noch leer": "Nothing here yet",
     "Noch keine Familiennachrichten": "No family messages yet", "1 Aufgabe offen": "1 task open",
-    "1 Aufgaben offen": "1 task open", "1 Nummer geteilt": "1 number shared",
+    "1 Nummer geteilt": "1 number shared",
     "Verbunden": "Connected", "Noch keine Nummern eingetragen.": "No numbers added yet.",
 
   };
