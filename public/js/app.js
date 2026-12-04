@@ -117,7 +117,7 @@ function renderDashboard(){
  grid.innerHTML=widgets.map((w,i)=>widgetMarkup(w,i)).join("");
  bindWidgetActions();
  enableWidgetDrag(grid,widgets);
- const tick=()=>{const d=new Date(),t=$("#clockValue"),dt=$("#clockDate");if(t)t.textContent=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});if(dt)dt.textContent=d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
+ const tick=()=>{const d=new Date(),t=$("#clockValue"),dt=$("#clockDate");if(t)t.textContent=d.toLocaleTimeString(document.documentElement.lang==="de"?"de-DE":"en-US",{hour:"2-digit",minute:"2-digit"});if(dt)dt.textContent=d.toLocaleDateString(document.documentElement.lang==="de"?"de-DE":"en-US",{weekday:"long",day:"numeric",month:"long",year:"numeric"})};
  tick();clearInterval(window.clockTimer);window.clockTimer=setInterval(tick,1000);
 }
 function widgetMarkup(w,i){
@@ -159,7 +159,7 @@ function bindWidgetActions(){
 }
 
 async function loadTaskWidget(){try{const d=await api("/api/family-tasks");const open=(d.tasks||[]).filter(t=>!t.done).length;const v=$("#tasksWidgetValue"),s=$("#tasksWidgetSub");if(v)v.textContent=String(open);if(s)s.textContent=open===1?"1 Aufgabe offen":`${open} Aufgaben offen`}catch{const v=$("#tasksWidgetValue");if(v)v.textContent="Nicht verfügbar"}}
-async function loadBoardWidget(){try{const d=await api("/api/family-board");const latest=d.posts?.[0];const v=$("#boardWidgetValue"),s=$("#boardWidgetSub");if(v)v.textContent=latest?latest.title:"Noch leer";if(s)s.textContent=latest?`Von ${latest.author||"Familienmitglied"} · ${new Date(latest.createdAt).toLocaleDateString("de-DE")}`:"Noch keine Familiennachrichten"}catch{const v=$("#boardWidgetValue");if(v)v.textContent="Nicht verfügbar"}}
+async function loadBoardWidget(){try{const d=await api("/api/family-board");const latest=d.posts?.[0];const v=$("#boardWidgetValue"),s=$("#boardWidgetSub");if(v)v.textContent=latest?latest.title:"Noch leer";if(s)s.textContent=latest?`Von ${latest.author||"Familienmitglied"} · ${new Date(latest.createdAt).toLocaleDateString(document.documentElement.lang==="de"?"de-DE":"en-US")}`:"Noch keine Familiennachrichten"}catch{const v=$("#boardWidgetValue");if(v)v.textContent="Nicht verfügbar"}}
 async function loadPhonebookWidget(){try{const d=await api("/api/phonebook");const n=(d.entries||[]).length;const v=$("#phonebookWidgetValue"),s=$("#phonebookWidgetSub");if(v)v.textContent=String(n);if(s)s.textContent=n===1?"1 Nummer geteilt":`${n} Nummern geteilt`}catch{const v=$("#phonebookWidgetValue");if(v)v.textContent="Nicht verfügbar"}}
 async function updateNetworkStatus(){
  const value=$("#networkValue"),sub=$("#networkSub");if(!value)return;
@@ -172,15 +172,15 @@ async function loadWeather(city){
  if(!city){const v=$("#weatherValue");if(v)v.textContent="Ort festlegen";return}
  const val=$("#weatherValue"),sub=$("#weatherSub");if(val)val.textContent="Lade Wetter …";
  try{
-  const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=de&format=json`).then(r=>r.json());
+  const geo=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=${document.documentElement.lang==="de"?"de":"en"}&format=json`).then(r=>r.json());
   if(!geo.results?.length)throw new Error("Stadt nicht gefunden");
   const place=geo.results[0];
   const d=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`).then(r=>r.json());
   if(val)val.textContent=`${Math.round(d.current.temperature_2m)} °C`;
-  if(sub)sub.textContent=`${place.name} · ${weatherLabel(d.current.weather_code)} · gefühlt ${Math.round(d.current.apparent_temperature)} °C · Wind ${Math.round(d.current.wind_speed_10m)} km/h`;
+  if(sub)sub.textContent=document.documentElement.lang==="de"?`${place.name} · ${weatherLabel(d.current.weather_code)} · gefühlt ${Math.round(d.current.apparent_temperature)} °C · Wind ${Math.round(d.current.wind_speed_10m)} km/h`:`${place.name} · ${weatherLabel(d.current.weather_code)} · feels like ${Math.round(d.current.apparent_temperature)} °C · wind ${Math.round(d.current.wind_speed_10m)} km/h`;
  }catch(e){if(val)val.textContent="Wetter nicht verfügbar";if(sub)sub.textContent=e.message}
 }
-function weatherLabel(code){if(code===0)return "Klar";if([1,2,3].includes(code))return "Bewölkt";if([45,48].includes(code))return "Nebel";if([51,53,55,61,63,65,80,81,82].includes(code))return "Regen";if([71,73,75,85,86].includes(code))return "Schnee";if([95,96,99].includes(code))return "Gewitter";return "Wetter"}
+function weatherLabel(code){const en=document.documentElement.lang!=="de";if(code===0)return en?"Clear":"Klar";if([1,2,3].includes(code))return en?"Cloudy":"Bewölkt";if([45,48].includes(code))return en?"Fog":"Nebel";if([51,53,55,61,63,65,80,81,82].includes(code))return en?"Rain":"Regen";if([71,73,75,85,86].includes(code))return en?"Snow":"Schnee";if([95,96,99].includes(code))return en?"Thunderstorm":"Gewitter";return en?"Weather":"Wetter"}
 async function loadTodayAwake(){
  try{
   const today=new Intl.DateTimeFormat("en-CA").format(new Date());
@@ -222,7 +222,7 @@ async function renderFamilyBoard(){
  $("#addBoardPost").onclick=boardPostDialog;
  try{
   const d=await api("/api/family-board");
-  $("#boardList").innerHTML=d.posts.length?d.posts.map(p=>'<article class="family-post"><div class="family-post-head"><div><strong>'+esc(p.title)+'</strong><small>'+esc(p.author||"Entferntes Mitglied")+' · '+new Date(p.createdAt).toLocaleString("de-DE")+'</small></div><button class="button soft" data-delete-post="'+esc(p.id)+'" type="button">Entfernen</button></div><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p></article>').join(""):'<div class="empty-state">Noch keine Nachrichten. Erstelle den ersten Eintrag.</div>';
+  $("#boardList").innerHTML=d.posts.length?d.posts.map(p=>'<article class="family-post"><div class="family-post-head"><div><strong>'+esc(p.title)+'</strong><small>'+esc(p.author||"Entferntes Mitglied")+' · '+new Date(p.createdAt).toLocaleString(document.documentElement.lang==="de"?"de-DE":"en-US")+'</small></div><button class="button soft" data-delete-post="'+esc(p.id)+'" type="button">Entfernen</button></div><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p></article>').join(""):'<div class="empty-state">Noch keine Nachrichten. Erstelle den ersten Eintrag.</div>';
   $("#boardList").querySelectorAll("[data-delete-post]").forEach(b=>b.onclick=async()=>{if(!confirm("Diesen Pinnwand-Beitrag wirklich entfernen?"))return;try{await api("/api/family-board",{method:"DELETE",body:JSON.stringify({id:b.dataset.deletePost})});toast("Beitrag entfernt");renderFamilyBoard()}catch(e){toast(e.message)}});
  }catch(e){toast(e.message)}
 }
