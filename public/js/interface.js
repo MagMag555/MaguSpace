@@ -35,16 +35,48 @@
     "Zeit zum Durchatmen": "Time to take a breath", "Atemübungen und ruhige Einschlafbegleitung – ganz ohne Leistungsdruck.": "Breathing exercises and a calm wind-down, without pressure.",
     "Dein Status: Noch offen": "Your status: not set yet", "Wach": "Awake", "Schläft": "Asleep",
     "Offline": "Offline", "Online": "Online", "Eingeschränkt": "Limited connection", "Ort festlegen": "Set a location",
-    "Wetter nicht verfügbar": "Weather unavailable"
+    "Wetter nicht verfügbar": "Weather unavailable",
+    "YOUR HOUSEHOLD": "YOUR HOUSEHOLD", "A PLACE TO KEEP THINGS TOGETHER": "A PLACE TO KEEP THINGS TOGETHER",
+    "WELCOME BACK": "WELCOME BACK", "FIRST-TIME SETUP": "FIRST-TIME SETUP",
+    "Dein Space. Deine Regeln. Dein Überblick.": "Your space. Your pace. Your overview.",
+    "Hallo,": "Hello,", "Space anpassen": "Customize space", "Space erstellen": "Create a space",
+    "Noch kein Space vorhanden": "No space yet", "Erstelle deinen ersten Space.": "Create your first space.",
+    "Ort einstellen ↗": "Set location ↗", "Eigenen Status ändern ↗": "Update your status ↗",
+    "Aufgaben öffnen →": "Open tasks →", "Pinnwand öffnen →": "Open board →",
+    "Telefonbuch öffnen →": "Open phonebook →", "Relax-Hub öffnen →": "Open Relax hub →",
+    "WebVault öffnen": "Open web vault", "Notiz erstellen": "Create note", "Spaces ansehen": "View spaces",
+    "Gedanken festhalten": "Capture your thoughts", "Öffnen": "Open",
+    "Dein Status: Noch offen": "Your status: not set yet", "Dein Status: Wach": "Your status: Awake",
+    "Dein Status: Schläft": "Your status: Asleep", "Setze deinen Status mit einem Check-in.": "Set your status with a check-in.",
+    "Nicht verfügbar": "Unavailable", "Noch leer": "Nothing here yet",
+    "Noch keine Familiennachrichten": "No family messages yet", "1 Aufgabe offen": "1 task open",
+    "1 Aufgaben offen": "1 task open", "1 Nummer geteilt": "1 number shared",
+    "Wetter laden …": "Loading weather…", "Lade Status …": "Loading status…",
+    "Verbunden": "Connected", "Noch keine Nummern eingetragen.": "No numbers added yet.",
+    "Setze deinen Status mit einem Check-in.": "Set your status with a check-in."
   };
 
   const englishToGerman = Object.fromEntries(Object.entries(germanToEnglish).map(([german, english]) => [english, german]));
   const dictionaries = { de: englishToGerman, en: germanToEnglish };
 
+  function translateDynamic(text, language) {
+    let match;
+    if (language === "en") {
+      if ((match = text.match(/^(\\d+) Aufgaben offen$/))) return `${match[1]} ${Number(match[1]) === 1 ? "task" : "tasks"} open`;
+      if ((match = text.match(/^(\\d+) Nummern geteilt$/))) return `${match[1]} ${Number(match[1]) === 1 ? "number" : "numbers"} shared`;
+      if ((match = text.match(/^Hallo, (.+)\\.$/))) return `Hello, ${match[1]}.`;
+    } else {
+      if ((match = text.match(/^(\\d+) tasks? open$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Aufgabe" : "Aufgaben"} offen`;
+      if ((match = text.match(/^(\\d+) numbers? shared$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Nummer" : "Nummern"} geteilt`;
+      if ((match = text.match(/^Hello, (.+)\\.$/))) return `Hallo, ${match[1]}.`;
+    }
+    return "";
+  }
+
   function translateTextNode(node, language) {
     const original = node.nodeValue;
     const trimmed = original.trim();
-    const translation = dictionaries[language][trimmed];
+    const translation = translateDynamic(trimmed, language) || dictionaries[language][trimmed];
     if (!translation || translation === trimmed) return;
     const start = original.length - original.trimStart().length;
     const end = original.length - original.trimEnd().length;
