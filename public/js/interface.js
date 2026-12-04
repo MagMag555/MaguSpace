@@ -98,6 +98,7 @@
     try { localStorage.setItem(LANGUAGE_KEY, selected); } catch {}
     if (languageSelect) languageSelect.value = selected;
     translateElement(document.body, selected);
+    window.dispatchEvent(new Event("maguspace:languagechange"));
   }
 
   let savedLanguage = "en";
