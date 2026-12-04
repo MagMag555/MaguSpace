@@ -46,14 +46,12 @@
     "Telefonbuch öffnen →": "Open phonebook →", "Relax-Hub öffnen →": "Open Relax hub →",
     "WebVault öffnen": "Open web vault", "Notiz erstellen": "Create note", "Spaces ansehen": "View spaces",
     "Gedanken festhalten": "Capture your thoughts", "Öffnen": "Open",
-    "Dein Status: Noch offen": "Your status: not set yet", "Dein Status: Wach": "Your status: Awake",
     "Dein Status: Schläft": "Your status: Asleep", "Setze deinen Status mit einem Check-in.": "Set your status with a check-in.",
     "Nicht verfügbar": "Unavailable", "Noch leer": "Nothing here yet",
     "Noch keine Familiennachrichten": "No family messages yet", "1 Aufgabe offen": "1 task open",
     "1 Aufgaben offen": "1 task open", "1 Nummer geteilt": "1 number shared",
-    "Wetter laden …": "Loading weather…", "Lade Status …": "Loading status…",
     "Verbunden": "Connected", "Noch keine Nummern eingetragen.": "No numbers added yet.",
-    "Setze deinen Status mit einem Check-in.": "Set your status with a check-in."
+
   };
 
   const englishToGerman = Object.fromEntries(Object.entries(germanToEnglish).map(([german, english]) => [english, german]));
