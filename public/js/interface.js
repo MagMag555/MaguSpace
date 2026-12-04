@@ -62,13 +62,13 @@
   function translateDynamic(text, language) {
     let match;
     if (language === "en") {
-      if ((match = text.match(/^(\\d+) Aufgaben offen$/))) return `${match[1]} ${Number(match[1]) === 1 ? "task" : "tasks"} open`;
-      if ((match = text.match(/^(\\d+) Nummern geteilt$/))) return `${match[1]} ${Number(match[1]) === 1 ? "number" : "numbers"} shared`;
-      if ((match = text.match(/^Hallo, (.+)\\.$/))) return `Hello, ${match[1]}.`;
+      if ((match = text.match(/^(\d+) Aufgaben offen$/))) return `${match[1]} ${Number(match[1]) === 1 ? "task" : "tasks"} open`;
+      if ((match = text.match(/^(\d+) Nummern geteilt$/))) return `${match[1]} ${Number(match[1]) === 1 ? "number" : "numbers"} shared`;
+      if ((match = text.match(/^Hallo, (.+)\.$/))) return `Hello, ${match[1]}.`;
     } else {
-      if ((match = text.match(/^(\\d+) tasks? open$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Aufgabe" : "Aufgaben"} offen`;
-      if ((match = text.match(/^(\\d+) numbers? shared$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Nummer" : "Nummern"} geteilt`;
-      if ((match = text.match(/^Hello, (.+)\\.$/))) return `Hallo, ${match[1]}.`;
+      if ((match = text.match(/^(\d+) tasks? open$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Aufgabe" : "Aufgaben"} offen`;
+      if ((match = text.match(/^(\d+) numbers? shared$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Nummer" : "Nummern"} geteilt`;
+      if ((match = text.match(/^Hello, (.+)\.$/))) return `Hallo, ${match[1]}.`;
     }
     return "";
   }
