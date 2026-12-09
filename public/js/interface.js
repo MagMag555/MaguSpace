@@ -216,49 +216,58 @@
     let match;
     if (language === "en") {
       if ((match = text.match(/^Space (.+) entfernen$/))) return "Remove space " + match[1];
-      if ((match = text.match(/^(\d+) Aufgaben offen$/))) return `${match[1]} ${Number(match[1]) === 1 ? "task" : "tasks"} open`;
-      if ((match = text.match(/^(\d+) Nummern geteilt$/))) return `${match[1]} ${Number(match[1]) === 1 ? "number" : "numbers"} shared`;
-      if ((match = text.match(/^Hallo, (.+)\.$/))) return `Hello, ${match[1]}.`;
-      if ((match = text.match(/^Von (.+) · (.+)$/))) return `By ${match[1]} · ${match[2]}`;
-      if ((match = text.match(/^Schlaf (\d+)\/5 · Stimmung (\d+)\/5 \(nur für dich\)$/))) return `Sleep ${match[1]}/5 · Mood ${match[2]}/5 (private)`;
-      if ((match = text.match(/^Fehler (\d+)$/))) return "Error " + match[1];
+      if ((match = text.match(/^(\d+) Aufgaben offen$/))) return match[1] + (Number(match[1]) === 1 ? " task open" : " tasks open");
+      if ((match = text.match(/^(\d+) Nummern geteilt$/))) return match[1] + (Number(match[1]) === 1 ? " number shared" : " numbers shared");
+      if ((match = text.match(/^Hallo, (.+)\.$/))) return "Hello, " + match[1] + ".";
+      if ((match = text.match(/^Von (.+) · (.+)$/))) return "By " + match[1] + " · " + match[2];
+      if ((match = text.match(/^Schlaf (\d+)\/5 · Stimmung (\d+)\/5 \(nur für dich\)$/))) return "Sleep " + match[1] + "/5 · Mood " + match[2] + "/5 (private)";
       if ((match = text.match(/^Fehler (.+)$/))) return "Error " + match[1];
       if ((match = text.match(/^(.+) · (Klar|Bewölkt|Nebel|Regen|Schnee|Gewitter) · gefühlt ([-+]?\d+) °C · Wind (\d+) km\/h$/))) {
         const labels = {Klar:"Clear",Bewölkt:"Cloudy",Nebel:"Fog",Regen:"Rain",Schnee:"Snow",Gewitter:"Thunderstorm"};
         return match[1] + " · " + labels[match[2]] + " · feels like " + match[3] + " °C · wind " + match[4] + " km/h";
       }
-      if ((match = text.match(/^Remove space (.+)$/))) return "Space " + match[1] + " entfernen";
     } else {
-      if ((match = text.match(/^(\d+) tasks? open$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Aufgabe" : "Aufgaben"} offen`;
-      if ((match = text.match(/^(\d+) numbers? shared$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Nummer" : "Nummern"} geteilt`;
-      if ((match = text.match(/^Hello, (.+)\.$/))) return `Hallo, ${match[1]}.`;
-      if ((match = text.match(/^By (.+) · (.+)$/))) return `Von ${match[1]} · ${match[2]}`;
-      if ((match = text.match(/^Sleep (\d+)\/5 · Mood (\d+)\/5 \(private\)$/))) return `Schlaf ${match[1]}/5 · Stimmung ${match[2]}/5 (nur für dich)`;
-      if ((match = text.match(/^Error (\d+)$/))) return "Fehler " + match[1];
+      if ((match = text.match(/^Remove space (.+)$/))) return "Space " + match[1] + " entfernen";
+      if ((match = text.match(/^(\d+) tasks? open$/))) return match[1] + (Number(match[1]) === 1 ? " Aufgabe offen" : " Aufgaben offen");
+      if ((match = text.match(/^(\d+) numbers? shared$/))) return match[1] + (Number(match[1]) === 1 ? " Nummer geteilt" : " Nummern geteilt");
+      if ((match = text.match(/^Hello, (.+)\.$/))) return "Hallo, " + match[1] + ".";
+      if ((match = text.match(/^By (.+) · (.+)$/))) return "Von " + match[1] + " · " + match[2];
+      if ((match = text.match(/^Sleep (\d+)\/5 · Mood (\d+)\/5 \(private\)$/))) return "Schlaf " + match[1] + "/5 · Stimmung " + match[2] + "/5 (nur für dich)";
+      if ((match = text.match(/^Error (.+)$/))) return "Fehler " + match[1];
     }
     return "";
   }
 
   function translateDecorated(text, language) {
-    const leading = text.match(/^\\s*/)?.[0] || "";
-    const trailing = text.match(/\\s*$/)?.[0] || "";
+    const leading = text.match(/^\s*/)?.[0] || "";
+    const trailing = text.match(/\s*$/)?.[0] || "";
     let core = text.slice(leading.length, text.length - trailing.length);
-    let prefix = "", suffix = "";
-    const leadingSymbols = core.match(/^[^\\p{L}\\p{N}\\s]+/u)?.[0] || "";
-    if (leadingSymbols) { prefix = leadingSymbols; core = core.slice(leadingSymbols.length); }
-    const trailingSymbols = core.match(/[^\\p{L}\\p{N}\\s]+$/u)?.[0] || "";
-    if (trailingSymbols) { suffix = trailingSymbols; core = core.slice(0, -trailingSymbols.length); }
+    let prefix = "", prefixGap = "", suffixGap = "", suffix = "";
+    const prefixMatch = core.match(/^([^\p{L}\p{N}\s]+)(\s+)/u);
+    if (prefixMatch) {
+      prefix = prefixMatch[1];
+      prefixGap = prefixMatch[2];
+      core = core.slice(prefixMatch[0].length);
+    }
+    const suffixMatch = core.match(/(\s+)([^\p{L}\p{N}\s]+)$/u);
+    if (suffixMatch) {
+      suffixGap = suffixMatch[1];
+      suffix = suffixMatch[2];
+      core = core.slice(0, -suffixMatch[0].length);
+    }
     const translated = translateDynamic(core.trim(), language) || dictionaries[language][core.trim()];
-    return translated ? leading + prefix + translated + suffix + trailing : "";
+    return translated ? leading + prefix + prefixGap + translated + suffixGap + suffix + trailing : "";
   }
 
   function translateValue(text, language) {
-    const direct = translateDynamic(text, language) || dictionaries[language][text] || translateDecorated(text, language);
+    const direct = translateDynamic(text, language) || dictionaries[language][text];
     if (direct) return direct;
-    if (text.includes("\\n")) {
-      const parts = text.split("\\n");
+    const decorated = translateDecorated(text, language);
+    if (decorated) return decorated;
+    if (text.includes("\n")) {
+      const parts = text.split("\n");
       const translated = parts.map(part => translateDynamic(part, language) || dictionaries[language][part] || translateDecorated(part, language) || part);
-      if (translated.some((part, index) => part !== parts[index])) return translated.join("\\n");
+      if (translated.some((part, index) => part !== parts[index])) return translated.join("\n");
     }
     return text;
   }
