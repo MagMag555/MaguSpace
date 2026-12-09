@@ -1,4 +1,4 @@
-const CACHE = "maguspace-shell-v10";
+const CACHE = "maguspace-shell-v11";
 
 const APP_SHELL = [
   "/", "/css/style.css", "/css/redesign.css", "/js/app.js",

@@ -362,3 +362,31 @@ a:hover {
   .sidebar.open ~ .main-area .mobile-menu { display: none; }
   .sidebar-bottom { padding-top: 12px; }
 }
+
+
+/* Brand links are shared by the sign-in page and workspace sidebar. */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 100%;
+  color: var(--text);
+  text-decoration: none;
+  line-height: 1.2;
+}
+.brand-lockup strong { font-size: 15px; font-weight: 800; letter-spacing: -.025em; }
+.brand-lockup:hover { color: var(--text); text-decoration: none; }
+.brand-lockup:focus-visible { outline: none; box-shadow: var(--control-focus); border-radius: 10px; }
+.breadcrumb .slash { color: var(--muted); opacity: .7; }
+
+.main-area { min-width: 0; }
+
+/* These controls belong to the mobile drawer, never the desktop layout. */
+.mobile-menu,
+.sidebar-close { display: none !important; }
+@media (max-width: 760px) {
+  .mobile-menu { display: inline-grid !important; }
+  .sidebar-close { display: inline-grid !important; }
+  .sidebar.open ~ .main-area .mobile-menu { display: none !important; }
+}
