@@ -199,6 +199,15 @@
     "Das Bild konnte nicht hochgeladen werden.": "The image could not be uploaded."
   });
 
+  Object.assign(germanToEnglish, {
+    "Benutzer": "People", "Entferntes Mitglied": "Removed member",
+    "Meine Nummer bearbeiten": "Edit my number", "Meine Nummer": "My number",
+    "Speichern": "Save", "z. B. Einkauf erledigen": "e.g. Do the shopping",
+    "Link speichern": "Save link", "Link gespeichert": "Link saved",
+    "Benutzer erstellen": "Add person", "Benutzer angelegt": "Person added",
+    "Space entfernen": "Remove space"
+  });
+
   const englishToGerman = Object.fromEntries(Object.entries(germanToEnglish).map(([german, english]) => [english, german]));
   englishToGerman["Overview"] = "Übersicht";
   const dictionaries = { de: englishToGerman, en: germanToEnglish };
@@ -206,6 +215,7 @@
   function translateDynamic(text, language) {
     let match;
     if (language === "en") {
+      if ((match = text.match(/^Space (.+) entfernen$/))) return "Remove space " + match[1];
       if ((match = text.match(/^(\d+) Aufgaben offen$/))) return `${match[1]} ${Number(match[1]) === 1 ? "task" : "tasks"} open`;
       if ((match = text.match(/^(\d+) Nummern geteilt$/))) return `${match[1]} ${Number(match[1]) === 1 ? "number" : "numbers"} shared`;
       if ((match = text.match(/^Hallo, (.+)\.$/))) return `Hello, ${match[1]}.`;
@@ -217,6 +227,7 @@
         const labels = {Klar:"Clear",Bewölkt:"Cloudy",Nebel:"Fog",Regen:"Rain",Schnee:"Snow",Gewitter:"Thunderstorm"};
         return match[1] + " · " + labels[match[2]] + " · feels like " + match[3] + " °C · wind " + match[4] + " km/h";
       }
+      if ((match = text.match(/^Remove space (.+)$/))) return "Space " + match[1] + " entfernen";
     } else {
       if ((match = text.match(/^(\d+) tasks? open$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Aufgabe" : "Aufgaben"} offen`;
       if ((match = text.match(/^(\d+) numbers? shared$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Nummer" : "Nummern"} geteilt`;
@@ -228,13 +239,26 @@
     return "";
   }
 
+  function translateDecorated(text, language) {
+    const leading = text.match(/^\\s*/)?.[0] || "";
+    const trailing = text.match(/\\s*$/)?.[0] || "";
+    let core = text.slice(leading.length, text.length - trailing.length);
+    let prefix = "", suffix = "";
+    const leadingSymbols = core.match(/^[^\\p{L}\\p{N}\\s]+/u)?.[0] || "";
+    if (leadingSymbols) { prefix = leadingSymbols; core = core.slice(leadingSymbols.length); }
+    const trailingSymbols = core.match(/[^\\p{L}\\p{N}\\s]+$/u)?.[0] || "";
+    if (trailingSymbols) { suffix = trailingSymbols; core = core.slice(0, -trailingSymbols.length); }
+    const translated = translateDynamic(core.trim(), language) || dictionaries[language][core.trim()];
+    return translated ? leading + prefix + translated + suffix + trailing : "";
+  }
+
   function translateValue(text, language) {
-    const direct = translateDynamic(text, language) || dictionaries[language][text];
+    const direct = translateDynamic(text, language) || dictionaries[language][text] || translateDecorated(text, language);
     if (direct) return direct;
-    if (text.includes("\n")) {
-      const parts = text.split("\n");
-      const translated = parts.map(part => translateDynamic(part, language) || dictionaries[language][part] || part);
-      if (translated.some((part, index) => part !== parts[index])) return translated.join("\n");
+    if (text.includes("\\n")) {
+      const parts = text.split("\\n");
+      const translated = parts.map(part => translateDynamic(part, language) || dictionaries[language][part] || translateDecorated(part, language) || part);
+      if (translated.some((part, index) => part !== parts[index])) return translated.join("\\n");
     }
     return text;
   }
