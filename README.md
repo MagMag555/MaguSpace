@@ -107,3 +107,15 @@ npx wrangler d1 execute maguspace-db --remote --file=./migrations/0008_space_wal
 
 - You can easily add new APIs or Widgets to your own Maguspace copy
 - If you want to have your code in the source-code you can fork the repository or clone it locally and create a pull request from your fork to our 'main' branch and we will see if we merge it to our main branch (if so, you will be notified)
+
+## Screenshots
+Login:
+<img width="1599" height="899" alt="grafik" src="https://github.com/user-attachments/assets/83e3bbc1-1ba6-4e4c-a129-5f2331842fb7" />
+Dashboard:
+<img width="1599" height="734" alt="grafik" src="https://github.com/user-attachments/assets/2621b9e3-9bdb-4ee3-9dcd-03d7a3bb2a17" />
+API Lab:
+<img width="1595" height="811" alt="grafik" src="https://github.com/user-attachments/assets/ba76275e-9e0f-4f82-998d-c3fb18baaf64" />
+Color Lab:
+<img width="1599" height="853" alt="grafik" src="https://github.com/user-attachments/assets/1c85a3fb-b2b3-4c4a-802c-bab22b0392b0" />
+Audio:
+<img width="1599" height="886" alt="grafik" src="https://github.com/user-attachments/assets/634b8952-32ad-4d74-936d-943ab5403bd9" />
