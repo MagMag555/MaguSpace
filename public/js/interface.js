@@ -183,6 +183,22 @@
     "OpenStreetMap": "OpenStreetMap", "ColorLab · MaguSpace": "ColorLab · MaguSpace"
   });
 
+  Object.assign(germanToEnglish, {
+    "Ohne Wallpaper": "No wallpaper", "Speichern fehlgeschlagen.": "Save failed.",
+    "Wallpaper für diesen Space gespeichert.": "Wallpaper saved for this space.",
+    "Entfernen fehlgeschlagen.": "Removal failed.", "Einstellungen konnten nicht gespeichert werden.": "Settings could not be saved.",
+    "Status konnten nicht geladen werden.": "Status could not be loaded.",
+    "Standort ist nicht verfügbar.": "Location is unavailable.",
+    "Standortzugriff wurde nicht erteilt.": "Location access was not granted.",
+    "Schließen": "Close", "AI-Anfrage fehlgeschlagen.": "The AI request failed.",
+    "Ich habe gerade keine Antwort.": "I do not have an answer right now.",
+    "Lokaler Speicher ist nicht verfügbar.": "Local storage is unavailable.",
+    "Ort entfernen": "Remove location", "Status teilen": "Share status",
+    "Karte konnte nicht geladen werden.": "The map could not be loaded.",
+    "Bitte eine Bilddatei auswählen.": "Choose an image file.",
+    "Das Bild konnte nicht hochgeladen werden.": "The image could not be uploaded."
+  });
+
   const englishToGerman = Object.fromEntries(Object.entries(germanToEnglish).map(([german, english]) => [english, german]));
   englishToGerman["Overview"] = "Übersicht";
   const dictionaries = { de: englishToGerman, en: germanToEnglish };
@@ -196,6 +212,7 @@
       if ((match = text.match(/^Von (.+) · (.+)$/))) return `By ${match[1]} · ${match[2]}`;
       if ((match = text.match(/^Schlaf (\d+)\/5 · Stimmung (\d+)\/5 \(nur für dich\)$/))) return `Sleep ${match[1]}/5 · Mood ${match[2]}/5 (private)`;
       if ((match = text.match(/^Fehler (\d+)$/))) return "Error " + match[1];
+      if ((match = text.match(/^Fehler (.+)$/))) return "Error " + match[1];
       if ((match = text.match(/^(.+) · (Klar|Bewölkt|Nebel|Regen|Schnee|Gewitter) · gefühlt ([-+]?\d+) °C · Wind (\d+) km\/h$/))) {
         const labels = {Klar:"Clear",Bewölkt:"Cloudy",Nebel:"Fog",Regen:"Rain",Schnee:"Snow",Gewitter:"Thunderstorm"};
         return match[1] + " · " + labels[match[2]] + " · feels like " + match[3] + " °C · wind " + match[4] + " km/h";
