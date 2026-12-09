@@ -111,7 +111,7 @@ function renderDashboard(){
  if(!s){$("#content").innerHTML=heading("Dein Dashboard","Erstelle deinen ersten Space.")+`<div class="empty-state"><b>Noch kein Space vorhanden</b><button class="button primary" id="emptySpace">Space erstellen</button></div>`;$("#emptySpace").onclick=spaceDialog;return}
  const cfg=parseConfig(s);applyAppearance(cfg);
  const widgets=(Array.isArray(cfg.widgets)&&cfg.widgets.length?cfg.widgets:DEFAULT_WIDGETS).filter(w=>WIDGETS[w]&&(w!=="awake"||isMainSpace(s)));
- $("#content").innerHTML=`<div class="welcome-row"><div><p class="eyebrow">${esc(s.name.toUpperCase())} · ${s.visibility==="family"?"FAMILY SPACE":"PERSONAL SPACE"}</p><h1>Hallo, ${esc(state.me.displayName)}.</h1><p class="muted">Dein Space. Deine Regeln. Dein Überblick.</p></div><button class="button soft" id="customizeInline">✦ Space anpassen</button></div><div class="widget-grid" id="widgetGrid"></div>`;
+ $("#content").innerHTML=`<div class="welcome-row"><div><p class="eyebrow">${esc(s.name.toUpperCase())} · ${s.visibility==="family"?"FAMILIENBEREICH":"PERSÖNLICHER BEREICH"}</p><h1>Hallo, ${esc(state.me.displayName)}.</h1><p class="muted">Dein Space. Deine Regeln. Dein Überblick.</p></div><button class="button soft" id="customizeInline">✦ Space anpassen</button></div><div class="widget-grid" id="widgetGrid"></div>`;
  $("#customizeInline").onclick=settingsDialog;
  const grid=$("#widgetGrid");
  grid.innerHTML=widgets.map((w,i)=>widgetMarkup(w,i)).join("");
