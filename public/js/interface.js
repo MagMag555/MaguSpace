@@ -173,6 +173,18 @@
     "Deine Spaces findest du links.": "Your spaces are listed on the left.",
   });
 
+  Object.assign(germanToEnglish, {
+    "Übersicht": "Dashboard", "FAMILIENBEREICH": "FAMILY SPACE", "PERSÖNLICHER BEREICH": "PERSONAL SPACE",
+    "Familien-Hub erstellt!": "Family hub created!", "Abgemeldet": "Signed out",
+    "Widget-Reihenfolge gespeichert": "Widget order saved", "Dein Profil": "Your profile",
+    "Ungültige Serverantwort": "Invalid server response", "Lade Wetter …": "Loading weather…",
+    "Bewölkt": "Cloudy", "Noch kein Status": "No status yet",
+    "FAMILY SPACE": "Family space", "PERSONAL SPACE": "Personal space",
+    "Dein Benutzername": "Your username", "Dein Passwort": "Your password",
+    "Fehler": "Error", "Offline": "Offline", "Online": "Online",
+    "OpenStreetMap": "OpenStreetMap", "ColorLab · MaguSpace": "ColorLab · MaguSpace"
+  });
+
   const englishToGerman = Object.fromEntries(Object.entries(germanToEnglish).map(([german, english]) => [english, german]));
   const dictionaries = { de: englishToGerman, en: germanToEnglish };
 
