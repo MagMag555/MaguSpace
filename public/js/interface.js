@@ -184,6 +184,7 @@
   });
 
   const englishToGerman = Object.fromEntries(Object.entries(germanToEnglish).map(([german, english]) => [english, german]));
+  englishToGerman["Overview"] = "Übersicht";
   const dictionaries = { de: englishToGerman, en: germanToEnglish };
 
   function translateDynamic(text, language) {
