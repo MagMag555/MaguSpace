@@ -160,23 +160,30 @@
   function translateDynamic(text, language) {
     let match;
     if (language === "en") {
-      if ((match = text.match(/^(\\d+) Aufgaben offen$/))) return `${match[1]} ${Number(match[1]) === 1 ? "task" : "tasks"} open`;
-      if ((match = text.match(/^(\\d+) Nummern geteilt$/))) return `${match[1]} ${Number(match[1]) === 1 ? "number" : "numbers"} shared`;
-      if ((match = text.match(/^Hallo, (.+)\\.$/))) return `Hello, ${match[1]}.`;
+      if ((match = text.match(/^(\d+) Aufgaben offen$/))) return `${match[1]} ${Number(match[1]) === 1 ? "task" : "tasks"} open`;
+      if ((match = text.match(/^(\d+) Nummern geteilt$/))) return `${match[1]} ${Number(match[1]) === 1 ? "number" : "numbers"} shared`;
+      if ((match = text.match(/^Hallo, (.+)\.$/))) return `Hello, ${match[1]}.`;
       if ((match = text.match(/^Von (.+) · (.+)$/))) return `By ${match[1]} · ${match[2]}`;
-      if ((match = text.match(/^Schlaf (\\d+)\\/5 · Stimmung (\\d+)\\/5 \\(nur für dich\\)$/))) return `Sleep ${match[1]}/5 · Mood ${match[2]}/5 (private)`;
+      if ((match = text.match(/^Schlaf (\d+)\/5 · Stimmung (\d+)\/5 \(nur für dich\)$/))) return `Sleep ${match[1]}/5 · Mood ${match[2]}/5 (private)`;
     } else {
-      if ((match = text.match(/^(\\d+) tasks? open$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Aufgabe" : "Aufgaben"} offen`;
-      if ((match = text.match(/^(\\d+) numbers? shared$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Nummer" : "Nummern"} geteilt`;
-      if ((match = text.match(/^Hello, (.+)\\.$/))) return `Hallo, ${match[1]}.`;
+      if ((match = text.match(/^(\d+) tasks? open$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Aufgabe" : "Aufgaben"} offen`;
+      if ((match = text.match(/^(\d+) numbers? shared$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Nummer" : "Nummern"} geteilt`;
+      if ((match = text.match(/^Hello, (.+)\.$/))) return `Hallo, ${match[1]}.`;
       if ((match = text.match(/^By (.+) · (.+)$/))) return `Von ${match[1]} · ${match[2]}`;
-      if ((match = text.match(/^Sleep (\\d+)\\/5 · Mood (\\d+)\\/5 \\(private\\)$/))) return `Schlaf ${match[1]}/5 · Stimmung ${match[2]}/5 (nur für dich)`;
+      if ((match = text.match(/^Sleep (\d+)\/5 · Mood (\d+)\/5 \(private\)$/))) return `Schlaf ${match[1]}/5 · Stimmung ${match[2]}/5 (nur für dich)`;
     }
     return "";
   }
 
   function translateValue(text, language) {
-    return translateDynamic(text, language) || dictionaries[language][text] || text;
+    const direct = translateDynamic(text, language) || dictionaries[language][text];
+    if (direct) return direct;
+    if (text.includes("\n")) {
+      const parts = text.split("\n");
+      const translated = parts.map(part => translateDynamic(part, language) || dictionaries[language][part] || part);
+      if (translated.some((part, index) => part !== parts[index])) return translated.join("\n");
+    }
+    return text;
   }
 
   function translateTextNode(node, language) {
@@ -193,7 +200,7 @@
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
     const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
-        return node.parentElement?.closest("script, style, textarea, input, select") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        return node.parentElement?.closest("script, style, textarea") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
       }
     });
     while (walker.nextNode()) translateTextNode(walker.currentNode, language);
