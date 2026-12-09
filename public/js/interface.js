@@ -150,7 +150,7 @@
     "Bitte nur Audiodateien auswählen.": "Choose audio files only.",
     "In die Zwischenablage kopiert.": "Copied to clipboard.", "Kopieren ist in diesem Browser nicht verfügbar.": "Copying is not available in this browser.",
     "Diese Funktion ist in diesem Browser nicht verfügbar.": "This feature is not available in this browser.",
-    "OpenStreetMap": "OpenStreetMap", "Language": "Language"
+    "OpenStreetMap": "OpenStreetMap", "Language": "Language",
     "Eigenes Bild": "Custom image", "Unschärfe": "Blur", "Wallpaper speichern": "Save wallpaper",
     "Eigenes Bild entfernen": "Remove custom image", "Vorschau bereit. Speichere, um das Bild für diesen Space zu übernehmen.": "Preview ready. Save to use this image in this space.",
     "Bitte zuerst ein eigenes Bild auswählen.": "Choose a custom image first.", "Das Bild konnte nicht vorbereitet werden.": "The image could not be prepared.",
