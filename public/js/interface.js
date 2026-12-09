@@ -150,7 +150,7 @@
     "Bitte nur Audiodateien auswählen.": "Choose audio files only.",
     "In die Zwischenablage kopiert.": "Copied to clipboard.", "Kopieren ist in diesem Browser nicht verfügbar.": "Copying is not available in this browser.",
     "Diese Funktion ist in diesem Browser nicht verfügbar.": "This feature is not available in this browser.",
-    "OpenStreetMap": "OpenStreetMap", "Language": "Language"
+    "OpenStreetMap": "OpenStreetMap",
     "Eigenes Bild": "Custom image", "Unschärfe": "Blur", "Wallpaper speichern": "Save wallpaper",
     "Eigenes Bild entfernen": "Remove custom image", "Vorschau bereit. Speichere, um das Bild für diesen Space zu übernehmen.": "Preview ready. Save to use this image in this space.",
     "Bitte zuerst ein eigenes Bild auswählen.": "Choose a custom image first.", "Das Bild konnte nicht vorbereitet werden.": "The image could not be prepared.",
@@ -208,8 +208,37 @@
     "Space entfernen": "Remove space"
   });
 
+  Object.assign(germanToEnglish, {
+    "Arbeitsbereich": "Workspace",
+    "Bereiche des Arbeitsbereichs": "Workspace sections",
+    "MaguSpace Startseite": "MaguSpace home",
+    "MaguSpace-Werkzeuge": "MaguSpace Module",
+    "MAGUSPACE · ENTWICKLERWERKZEUGE": "MAGUSPACE · DEVELOPER TOOLS",
+    "MAGUSPACE · DESIGNWERKZEUGE": "MAGUSPACE · DESIGN TOOLS",
+    "MAGUSPACE · MEDIENWERKZEUGE": "MAGUSPACE · MEDIA TOOLS",
+    "Audio-Studio": "Audio Studio",
+    "Anfrage": "Request",
+    "Antwort": "Response",
+    "HEX-Farbwert": "HEX color value"
+  });
+
   const englishToGerman = Object.fromEntries(Object.entries(germanToEnglish).map(([german, english]) => [english, german]));
   englishToGerman["Overview"] = "Übersicht";
+  Object.assign(englishToGerman, {
+    "Language": "Sprache",
+    "MaguSpace home": "MaguSpace-Startseite",
+    "Workspace sections": "Bereiche des Arbeitsbereichs",
+    "For example, The Martins": "Zum Beispiel: Familie Müller",
+    "username": "Benutzername",
+    "Workspace": "Arbeitsbereich",
+    "MAGUSPACE · DEVELOPER TOOLS": "MAGUSPACE · ENTWICKLERWERKZEUGE",
+    "MAGUSPACE · DESIGN TOOLS": "MAGUSPACE · DESIGNWERKZEUGE",
+    "MAGUSPACE · MEDIA TOOLS": "MAGUSPACE · MEDIENWERKZEUGE",
+    "MaguSpace Module": "MaguSpace-Werkzeuge",
+    "Audio Studio": "Audio-Studio",
+    "Request": "Anfrage",
+    "Response": "Antwort"
+  });
   const dictionaries = { de: englishToGerman, en: germanToEnglish };
 
   function translateDynamic(text, language) {

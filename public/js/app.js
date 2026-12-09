@@ -330,8 +330,12 @@ function updateRelaxUI(){
 
 function renderSettings(){
  const s=active();const cfg=parseConfig(s);applyAppearance(cfg);
+ let uiLanguage="en";try{uiLanguage=localStorage.getItem("maguspace-language")==="de"?"de":"en"}catch{}
  $("#content").innerHTML=heading("Einstellungen","Gestalte deinen Space bis ins Detail.")+`
  <div class="settings-layout">
+  <section class="settings-panel"><div class="settings-title"><span>文</span><div><strong>Sprache</strong><small>Sprache der Benutzeroberfläche</small></div></div>
+   <label class="field">Sprache<select id="settingsLanguage" aria-label="Sprache"><option value="de" ${uiLanguage==="de"?"selected":""}>Deutsch</option><option value="en" ${uiLanguage==="en"?"selected":""}>English</option></select></label>
+  </section>
   <section class="settings-panel"><div class="settings-title"><span>♙</span><div><strong>Dein Profil</strong><small>Anzeigename, Avatar und Profilfarbe</small></div></div><button class="button soft" id="editProfile">Profil bearbeiten</button></section>
   <section class="settings-panel"><div class="settings-title"><span>◐</span><div><strong>Darstellung</strong><small>Theme und Akzentfarben</small></div></div>
    <label class="field">Theme<select id="settingTheme">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}" ${cfg.theme===k?"selected":""}>${v.label}</option>`).join("")}</select></label>
