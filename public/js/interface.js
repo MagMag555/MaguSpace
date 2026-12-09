@@ -152,6 +152,25 @@
     "In die Zwischenablage kopiert.": "Copied to clipboard.", "Kopieren ist in diesem Browser nicht verfügbar.": "Copying is not available in this browser.",
     "Diese Funktion ist in diesem Browser nicht verfügbar.": "This feature is not available in this browser.",
     "OpenStreetMap": "OpenStreetMap", "Language": "Language"
+    "Eigenes Bild": "Custom image", "Unschärfe": "Blur", "Wallpaper speichern": "Save wallpaper",
+    "Eigenes Bild entfernen": "Remove custom image", "Vorschau bereit. Speichere, um das Bild für diesen Space zu übernehmen.": "Preview ready. Save to use this image in this space.",
+    "Bitte zuerst ein eigenes Bild auswählen.": "Choose a custom image first.", "Das Bild konnte nicht vorbereitet werden.": "The image could not be prepared.",
+    "Eigenes Wallpaper entfernt. Der gewählte Stil bleibt aktiv.": "Custom wallpaper removed. The selected style is still active.",
+    "Assistent anzeigen": "Show assistant", "Charakter": "Personality",
+    "freundlich, ruhig und hilfreich; antworte kurz und verständlich": "friendly, calm, and helpful; answer briefly and clearly",
+    "Online-Recherche": "Online search", "Antworten vorlesen": "Read answers aloud",
+    "Spracheingabe wird in diesem Browser nicht unterstützt.": "Voice input is not supported in this browser.",
+    "Mikrofonzugriff oder Spracheingabe ist nicht verfügbar.": "Microphone access or voice input is unavailable.",
+    "Die Anfrage hat zu lange gedauert. Bitte versuche es noch einmal mit einer kürzeren Frage.": "The request timed out. Try again with a shorter question.",
+    "Stadt nicht gefunden": "City not found", "Server nicht erreichbar": "Server unreachable",
+    "Dieses Gerät meldet keine Netzwerkverbindung.": "This device reports no network connection.",
+    "MaguSpace-Server ist erreichbar.": "MaguSpace server is reachable.",
+    "Netzwerk vorhanden, MaguSpace-Server nicht erreichbar.": "Network is available, but the MaguSpace server cannot be reached.",
+    "Datum": "Date", "Uhr": "Clock", "Abbrechen": "Cancel", "Bild auswählen": "Choose image",
+    "Foto-Wallpaper": "Photo wallpaper", "Vorschau": "Preview",
+    "Farbe kopieren": "Copy color", "Zufällig": "Random", "Privat": "Private",
+    "Keine Nummern geteilt": "No numbers shared", "Space bearbeiten": "Edit space", "Ziehen zum Verschieben": "Drag to reorder",
+    "Deine Spaces findest du links.": "Your spaces are listed on the left.",
   });
 
   const englishToGerman = Object.fromEntries(Object.entries(germanToEnglish).map(([german, english]) => [english, german]));
