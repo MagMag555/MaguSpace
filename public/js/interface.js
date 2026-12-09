@@ -61,8 +61,7 @@
     "Familie": "Family", "4 Personen": "4 people", "Dein Benutzername": "Your username", "Dein Passwort": "Your password",
     "Zum Beispiel: Familie Müller": "For example, the Martins", "Dein Name": "Your name", "Mindestens 10 Zeichen": "At least 10 characters",
     "Cloudflare-Schlüssel": "Cloudflare secret", "Menü öffnen": "Open menu", "Menü schließen": "Close menu",
-    "Profil öffnen": "Open profile", "Anmelden": "Sign in", "Dashboard": "Dashboard",
-    "FAMILY SPACE": "FAMILY SPACE", "PERSONAL SPACE": "PERSONAL SPACE",
+    "Profil öffnen": "Open profile", "Anmelden": "Sign in", "Übersicht": "Dashboard",
     "Dein Profil": "Your profile", "Anzeigename, Avatar und Profilfarbe": "Display name, avatar, and profile color",
     "Profil bearbeiten": "Edit profile", "Wallpaper": "Wallpaper", "Hintergrund für diesen Space": "Background for this space",
     "Widgets": "Widgets", "Auswahl und Reihenfolge": "Selection and order", "Nur für mich": "Only for me",
@@ -179,7 +178,6 @@
     "Widget-Reihenfolge gespeichert": "Widget order saved", "Dein Profil": "Your profile",
     "Ungültige Serverantwort": "Invalid server response", "Lade Wetter …": "Loading weather…",
     "Bewölkt": "Cloudy", "Noch kein Status": "No status yet",
-    "FAMILY SPACE": "Family space", "PERSONAL SPACE": "Personal space",
     "Dein Benutzername": "Your username", "Dein Passwort": "Your password",
     "Fehler": "Error", "Offline": "Offline", "Online": "Online",
     "OpenStreetMap": "OpenStreetMap", "ColorLab · MaguSpace": "ColorLab · MaguSpace"
@@ -196,12 +194,18 @@
       if ((match = text.match(/^Hallo, (.+)\.$/))) return `Hello, ${match[1]}.`;
       if ((match = text.match(/^Von (.+) · (.+)$/))) return `By ${match[1]} · ${match[2]}`;
       if ((match = text.match(/^Schlaf (\d+)\/5 · Stimmung (\d+)\/5 \(nur für dich\)$/))) return `Sleep ${match[1]}/5 · Mood ${match[2]}/5 (private)`;
+      if ((match = text.match(/^Fehler (\d+)$/))) return "Error " + match[1];
+      if ((match = text.match(/^(.+) · (Klar|Bewölkt|Nebel|Regen|Schnee|Gewitter) · gefühlt ([-+]?\d+) °C · Wind (\d+) km\/h$/))) {
+        const labels = {Klar:"Clear",Bewölkt:"Cloudy",Nebel:"Fog",Regen:"Rain",Schnee:"Snow",Gewitter:"Thunderstorm"};
+        return match[1] + " · " + labels[match[2]] + " · feels like " + match[3] + " °C · wind " + match[4] + " km/h";
+      }
     } else {
       if ((match = text.match(/^(\d+) tasks? open$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Aufgabe" : "Aufgaben"} offen`;
       if ((match = text.match(/^(\d+) numbers? shared$/))) return `${match[1]} ${Number(match[1]) === 1 ? "Nummer" : "Nummern"} geteilt`;
       if ((match = text.match(/^Hello, (.+)\.$/))) return `Hallo, ${match[1]}.`;
       if ((match = text.match(/^By (.+) · (.+)$/))) return `Von ${match[1]} · ${match[2]}`;
       if ((match = text.match(/^Sleep (\d+)\/5 · Mood (\d+)\/5 \(private\)$/))) return `Schlaf ${match[1]}/5 · Stimmung ${match[2]}/5 (nur für dich)`;
+      if ((match = text.match(/^Error (\d+)$/))) return "Fehler " + match[1];
     }
     return "";
   }
